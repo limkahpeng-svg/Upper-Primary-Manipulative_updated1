@@ -85,9 +85,9 @@
                     </div>
                     <div>
                         <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                            SG Upper Primary Math Manipulatives
+                            Upper Primary Manipulatives
                         </h1>
-                        <p class="text-xs text-slate-500 font-medium">Primary 4 to Primary 6 • Where Skills and Concepts Connect</p>
+                        <p class="text-xs text-slate-500 font-medium">Where Skills and Concept Connect</p>
                     </div>
                 </div>
             </div>
@@ -1664,7 +1664,7 @@
 
             const topCells = cubeList.map(([x, , z]) => [x, actualMaxZ - 1 - z]);
             const frontCells = cubeList.map(([x, y]) => [x, y]);
-            const sideCells = cubeList.map(([, y, z]) => [maxZ - 1 - z, y]);
+            const sideCells = cubeList.map(([, y, z]) => [actualMaxZ - 1 - z, y]);
 
             const solidsMeta = {
                 cuboid: "Custom Cuboid",
