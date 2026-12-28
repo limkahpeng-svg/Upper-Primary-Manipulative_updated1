@@ -296,6 +296,13 @@
                         strand: "Geometry (4-Sided Figures)",
                         icon: "🔷",
                         prompt: "Explore Properties of Parallelogram, Rhombus, and Trapezium, practise Finding Unknown Angles, and try Drawing 4-sided Figures!"
+                    },
+                    {
+                        id: "p5-rate",
+                        title: "Rate",
+                        strand: "Rate",
+                        icon: "⏱️",
+                        prompt: "Explore how quantities relate per unit time using tables and line graphs, then practise reading rate charts!"
                     }
                 ]
             },
@@ -365,36 +372,28 @@
             triBase: 6,
             triHeight: 4,
             triApexOffset: 2,
+            p5TriAreaTab: "explorer",
+            p5TriDissectIdx: 0,
+            p5TriDissectState: 1,
+            p5TriDissectSelected: [],
+            p5TriDissectSolved: false,
+            p5TriDissectPlaced: [],
+            p5RateTab: "sample",
+            p5RateHour: 6,
+            p5RatePracticeIdx: 0,
+            p5RatePracticeInput: "",
+            p5RatePracticeStatus: null,
+            p5RateShowWorking: false,
             volL: 3,
             volB: 2,
             volH: 2,
-            volView: "all",
-            volSolid: "cuboid",
+            volView: "3d",
             p5AngleTab: "straight",
-            p5StraightA: 120,
-            p5VertDeg: 55,
-            p5PointA: 110,
-            p5PointB: 130,
-            p5TriTab: "types",
-            p5TriType: "equilateral",
-            p5TriEqScale: 100,
-            p5TriIsoTop: 40,
-            p5TriRightA: 48,
-            p5TriScalA: 58,
-            p5TriScalB: 37,
-            p5TriSumA: 60,
-            p5TriSumB: 55,
-            p5TriFindIdx: 0,
-            p5TriShowAns: false,
-            p5TriDrawBase: 6,
-            p5TriDrawAngle: 60,
-            p5TriDrawSide: 6,
-            p5QuadTab: "parallelogram",
-            p5QuadFindIdx: 0,
-            p5QuadShowAns: false,
-            p5QuadDrawBase: 7,
-            p5QuadDrawSide: 4,
-            p5QuadDrawAngle: 65,
+            p5AngleVal: 115,
+            p5TriPropType: "equilateral",
+            p5TriIsoTop: 68,
+            p5QuadType: "parallelogram",
+            p5QuadAngle: 65,
 
             // P6
             p6RatioSubTab: "2part",
@@ -571,43 +570,38 @@
                     toolState.triBase = 6;
                     toolState.triHeight = 4;
                     toolState.triApexOffset = 2;
+                    toolState.p5TriAreaTab = "explorer";
+                    toolState.p5TriDissectIdx = 0;
+                    toolState.p5TriDissectState = 1;
+                    toolState.p5TriDissectSelected = [];
+                    toolState.p5TriDissectSolved = false;
+                    toolState.p5TriDissectPlaced = [];
                     break;
                 case "p5-volume":
                     toolState.volL = 3;
                     toolState.volB = 2;
                     toolState.volH = 2;
-                    toolState.volView = "all";
-                    toolState.volSolid = "cuboid";
+                    toolState.volView = "3d";
                     break;
                 case "p5-angles":
-                    toolState.p5StraightA = 120;
-                    toolState.p5VertDeg = 55;
-                    toolState.p5PointA = 110;
-                    toolState.p5PointB = 130;
+                    toolState.p5AngleTab = "straight";
+                    toolState.p5AngleVal = 115;
                     break;
                 case "p5-triangles":
-                    toolState.p5TriTab = "types";
-                    toolState.p5TriType = "equilateral";
-                    toolState.p5TriEqScale = 100;
-                    toolState.p5TriIsoTop = 40;
-                    toolState.p5TriRightA = 48;
-                    toolState.p5TriScalA = 58;
-                    toolState.p5TriScalB = 37;
-                    toolState.p5TriSumA = 60;
-                    toolState.p5TriSumB = 55;
-                    toolState.p5TriFindIdx = 0;
-                    toolState.p5TriShowAns = false;
-                    toolState.p5TriDrawBase = 6;
-                    toolState.p5TriDrawAngle = 60;
-                    toolState.p5TriDrawSide = 6;
+                    toolState.p5TriPropType = "equilateral";
+                    toolState.p5TriIsoTop = 68;
                     break;
                 case "p5-quadrilaterals":
-                    toolState.p5QuadTab = "parallelogram";
-                    toolState.p5QuadFindIdx = 0;
-                    toolState.p5QuadShowAns = false;
-                    toolState.p5QuadDrawBase = 7;
-                    toolState.p5QuadDrawSide = 4;
-                    toolState.p5QuadDrawAngle = 65;
+                    toolState.p5QuadType = "parallelogram";
+                    toolState.p5QuadAngle = 65;
+                    break;
+                case "p5-rate":
+                    toolState.p5RateTab = "sample";
+                    toolState.p5RateHour = 6;
+                    toolState.p5RatePracticeIdx = 0;
+                    toolState.p5RatePracticeInput = "";
+                    toolState.p5RatePracticeStatus = null;
+                    toolState.p5RateShowWorking = false;
                     break;
                 case "p6-ratio":
                     toolState.ratio2A = 12;
@@ -673,6 +667,7 @@
                 case "p5-angles": renderP5AnglesTool(stage); break;
                 case "p5-triangles": renderP5TrianglesTool(stage); break;
                 case "p5-quadrilaterals": renderP5QuadTool(stage); break;
+                case "p5-rate": renderRateTool(stage); break;
 
                 case "p6-ratio": renderRatioTool(stage); break;
                 case "p6-algebra": renderAlgebraTool(stage); break;
@@ -1418,53 +1413,52 @@
         // ==========================================
         // 5A. 100-SQUARE PERCENTAGE GRID (P5)
         // ==========================================
-        function setPercentageShaded(pct) {
-            toolState.pctShaded = Math.max(0, Math.min(100, pct));
+        function setPctShaded(val) {
+            toolState.pctShaded = Math.max(0, Math.min(100, val));
             renderActiveManipulative();
         }
         function renderPercentageTool(stage) {
-            const pct = toolState.pctShaded;
-            const dec = (pct / 100).toFixed(2);
-            const div = gcd(pct, 100);
-            const simpNum = pct / div;
-            const simpDen = 100 / div;
+            const p = toolState.pctShaded;
+            const dec = (p / 100).toFixed(2);
+            const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+            const g = gcd(p, 100);
+            const fNum = p === 0 ? 0 : p / g;
+            const fDen = p === 0 ? 1 : 100 / g;
+            const cells = Array.from({ length: 100 }, (_, i) => {
+                const active = i < p;
+                return `<button type="button" onclick="setPctShaded(${i + 1})" class="aspect-square rounded-[4px] border transition cursor-pointer ${active ? 'bg-indigo-600 border-indigo-700' : 'bg-slate-50 border-slate-200 hover:bg-indigo-100'}" title="${i + 1}%"></button>`;
+            }).join("");
 
             stage.innerHTML = `
-                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                    <div class="flex flex-col items-center">
-                        <div class="grid grid-cols-10 gap-1 p-3 bg-slate-100 rounded-2xl border border-slate-300">
-                            ${Array.from({ length: 100 }).map((_, i) => `
-                                <button type="button" onclick="setPercentageShaded(${i + 1})"
-                                    class="w-6 h-6 sm:w-7 sm:h-7 rounded-sm border cursor-pointer transition ${
-                                        i < pct ? "bg-indigo-600 border-indigo-800" : "bg-white border-slate-300 hover:bg-indigo-100"
-                                    }"></button>
-                            `).join("")}
-                        </div>
-                        <div class="flex flex-wrap gap-2 mt-4">
-                            ${[10, 25, 50, 75, 100].map(v => `
-                                <button type="button" onclick="setPercentageShaded(${v})" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-xs cursor-pointer">${v}%</button>
-                            `).join("")}
+                <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-6 flex justify-center">
+                        <div class="w-full max-w-[320px] grid grid-cols-10 gap-1 p-2 bg-slate-100 rounded-2xl border border-slate-200">
+                            ${cells}
                         </div>
                     </div>
-
-                    <div class="space-y-4">
-                        <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
-                            <span class="text-xs font-bold uppercase text-indigo-600 block">Percentage</span>
-                            <span class="text-3xl font-extrabold text-indigo-950">${pct}%</span>
+                    <div class="lg:col-span-6 space-y-4">
+                        <div class="flex flex-wrap gap-2">
+                            ${[10, 20, 25, 50, 75, 100].map(v => `
+                                <button type="button" onclick="setPctShaded(${v})" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${p === v ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${v}%</button>
+                            `).join("")}
+                            <button type="button" onclick="setPctShaded(0)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer">Clear</button>
                         </div>
-                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
-                            <span class="text-xs font-bold uppercase text-emerald-700 block">Decimal</span>
-                            <span class="text-3xl font-extrabold text-emerald-950">${dec}</span>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between">
-                            <div>
-                                <span class="text-xs font-bold uppercase text-amber-700 block">Fraction (Simplest Form)</span>
-                                <div class="mt-1 flex items-center gap-3 text-amber-950">
-                                    ${renderStackedFraction(pct, 100, "lg")}
-                                    <span class="font-extrabold">=</span>
-                                    ${renderStackedFraction(simpNum, simpDen, "lg")}
-                                </div>
+                        <div class="grid grid-cols-3 gap-3 text-center">
+                            <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200">
+                                <div class="text-[11px] font-bold text-indigo-600 uppercase">Percentage</div>
+                                <div class="text-2xl font-extrabold text-indigo-950">${p}%</div>
                             </div>
+                            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+                                <div class="text-[11px] font-bold text-emerald-600 uppercase">Decimal</div>
+                                <div class="text-2xl font-extrabold text-emerald-950">${dec}</div>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+                                <div class="text-[11px] font-bold text-amber-600 uppercase">Fraction</div>
+                                <div class="text-xl font-extrabold text-amber-950">${renderStackedFraction(fNum, fDen, "sm")}</div>
+                            </div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700">
+                            ${p}% = ${p} out of 100 = <strong>${dec}</strong> = <strong>${fNum}/${fDen}</strong>
                         </div>
                     </div>
                 </div>
@@ -1474,13 +1468,479 @@
         // ==========================================
         // 5B. AREA OF TRIANGLE EXPLORER (P5)
         // ==========================================
+        const DISSECT_TARGETS = [
+            { name: "AEFD", cols: 6, rows: 4, check: (c, r) => c >= 0 && c <= 2 && r >= 0 && r <= 3, area: 12 },
+            { name: "UVRS", cols: 4, rows: 4, check: (c, r) => c >= 0 && c <= 3 && r >= 2 && r <= 3, area: 8 },
+            { name: "LMGK", cols: 4, rows: 4, check: (c, r) => c >= 2 && c <= 3 && r >= 2 && r <= 3, area: 4 }
+        ];
+        function setP5TriAreaTab(tab) {
+            toolState.p5TriAreaTab = tab;
+            renderActiveManipulative();
+        }
+        function setP5TriDissectIdx(idx) {
+            toolState.p5TriDissectIdx = idx;
+            toolState.p5TriDissectSelected = [];
+            toolState.p5TriDissectSolved = false;
+            toolState.p5TriDissectPlaced = [];
+            renderActiveManipulative();
+        }
+        function setP5TriDissectState(stateVal) {
+            toolState.p5TriDissectState = stateVal;
+            renderActiveManipulative();
+        }
+        const DISSECT_PIECES = [
+            [{ id: "yellow", label: "Yellow Triangle", fill: "#fef9c3" }],
+            [
+                { id: "green", label: "Green Triangle", fill: "#bbf7d0" },
+                { id: "yellow", label: "Yellow Triangle", fill: "#fef9c3" }
+            ],
+            [
+                { id: "yellow", label: "Yellow Triangle", fill: "#fef9c3" },
+                { id: "green", label: "Green Triangle", fill: "#bbf7d0" }
+            ]
+        ];
+        let activeDragPiece = null;
+
+        function startDragDissectPiece(evt, pieceId) {
+            evt.preventDefault();
+            const el = evt.currentTarget;
+            const svg = el.closest("svg");
+            if (!svg) return;
+            const pt = svg.createSVGPoint();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            pt.x = clientX;
+            pt.y = clientY;
+            const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
+            activeDragPiece = {
+                pieceId,
+                el,
+                svg,
+                startX: svgP.x,
+                startY: svgP.y,
+                targetX: parseFloat(el.dataset.targetX || "0"),
+                targetY: parseFloat(el.dataset.targetY || "0")
+            };
+            el.style.cursor = "grabbing";
+            el.style.opacity = "0.9";
+            el.parentNode.appendChild(el);
+        }
+
+        function moveDragDissectPiece(evt) {
+            if (!activeDragPiece) return;
+            const { el, svg, startX, startY } = activeDragPiece;
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            const pt = svg.createSVGPoint();
+            pt.x = clientX;
+            pt.y = clientY;
+            const svgP = pt.matrixTransform(svg.getScreenCTM().inverse());
+            const dx = svgP.x - startX;
+            const dy = svgP.y - startY;
+            el.setAttribute("transform", `translate(${dx}, ${dy})`);
+        }
+
+        function endDragDissectPiece() {
+            if (!activeDragPiece) return;
+            const { el, pieceId, targetX, targetY } = activeDragPiece;
+            const m = el.getAttribute("transform") || "";
+            const match = m.match(/translate\(([-\d.]+),\s*([-\d.]+)\)/);
+            const dx = match ? parseFloat(match[1]) : 0;
+            const dy = match ? parseFloat(match[2]) : 0;
+            const dist = Math.hypot(dx - targetX, dy - targetY);
+            activeDragPiece = null;
+            el.style.cursor = "grab";
+            el.style.opacity = "1";
+
+            if (dist < 48) {
+                const placed = new Set(toolState.p5TriDissectPlaced || []);
+                placed.add(pieceId);
+                toolState.p5TriDissectPlaced = Array.from(placed);
+                const totalNeeded = DISSECT_PIECES[toolState.p5TriDissectIdx].length;
+                if (toolState.p5TriDissectPlaced.length >= totalNeeded) {
+                    toolState.p5TriDissectSolved = true;
+                    toolState.p5TriDissectState = 1;
+                    showToast(`Awesome! You formed rectangle ${DISSECT_TARGETS[toolState.p5TriDissectIdx].name}!`, "🎉");
+                } else {
+                    showToast("Great snap! Now drag the other triangle piece.", "✨");
+                }
+                renderActiveManipulative();
+            } else {
+                el.setAttribute("transform", "translate(0, 0)");
+            }
+        }
+
+        document.addEventListener("mousemove", moveDragDissectPiece);
+        document.addEventListener("mouseup", endDragDissectPiece);
+        document.addEventListener("touchmove", moveDragDissectPiece, { passive: false });
+        document.addEventListener("touchend", endDragDissectPiece);
+
+        function resetDissectPieces() {
+            toolState.p5TriDissectPlaced = [];
+            toolState.p5TriDissectSelected = [];
+            toolState.p5TriDissectSolved = false;
+            renderActiveManipulative();
+        }
+        function revealDissectPieces() {
+            toolState.p5TriDissectPlaced = DISSECT_PIECES[toolState.p5TriDissectIdx].map(p => p.id);
+            toolState.p5TriDissectSolved = true;
+            toolState.p5TriDissectState = 1;
+            showToast(`Formed rectangle ${DISSECT_TARGETS[toolState.p5TriDissectIdx].name} (${DISSECT_TARGETS[toolState.p5TriDissectIdx].area} cm²)`, "✨");
+            renderActiveManipulative();
+        }
+        function toggleDissectCell(c, r) {
+            const key = `${c},${r}`;
+            const sel = toolState.p5TriDissectSelected || [];
+            const idx = sel.indexOf(key);
+            if (idx === -1) sel.push(key);
+            else sel.splice(idx, 1);
+            toolState.p5TriDissectSelected = sel;
+            toolState.p5TriDissectSolved = isDissectTargetMatched();
+            if (toolState.p5TriDissectSolved) {
+                toolState.p5TriDissectState = 1;
+                showToast("Spot on! You formed the exact rectangle!", "🎉");
+            }
+            renderActiveManipulative();
+        }
+        function isDissectTargetMatched() {
+            const t = DISSECT_TARGETS[toolState.p5TriDissectIdx];
+            const sel = toolState.p5TriDissectSelected || [];
+            if (sel.length !== t.area) return false;
+            return sel.every(k => {
+                const [c, r] = k.split(",").map(Number);
+                return t.check(c, r);
+            });
+        }
+        function clearDissectGrid() {
+            toolState.p5TriDissectSelected = [];
+            toolState.p5TriDissectSolved = false;
+            renderActiveManipulative();
+        }
+        function checkDissectGrid() {
+            const t = DISSECT_TARGETS[toolState.p5TriDissectIdx];
+            if (isDissectTargetMatched()) {
+                toolState.p5TriDissectSolved = true;
+                toolState.p5TriDissectState = 1;
+                showToast(`Correct! Rectangle ${t.name} has area ${t.area} cm²`, "✅");
+            } else {
+                const count = (toolState.p5TriDissectSelected || []).length;
+                showToast(`Not quite yet (${count} cm² selected). Try forming rectangle ${t.name}!`, "💡");
+            }
+            renderActiveManipulative();
+        }
+        function revealDissectGrid() {
+            const t = DISSECT_TARGETS[toolState.p5TriDissectIdx];
+            const cells = [];
+            for (let c = 0; c < t.cols; c++) {
+                for (let r = 0; r < t.rows; r++) {
+                    if (t.check(c, r)) cells.push(`${c},${r}`);
+                }
+            }
+            toolState.p5TriDissectSelected = cells;
+            toolState.p5TriDissectSolved = true;
+            toolState.p5TriDissectState = 1;
+            showToast(`Highlighted rectangle ${t.name} (${t.area} cm²)`, "✨");
+            renderActiveManipulative();
+        }
         function updateTriangleArea(field, val) {
             if (field === "base") toolState.triBase = Math.max(2, Math.min(10, val));
             if (field === "height") toolState.triHeight = Math.max(2, Math.min(8, val));
             if (field === "apex") toolState.triApexOffset = Math.max(-2, Math.min(12, val));
             renderActiveManipulative();
         }
+        function buildGridLines(cols, rows, s, ox, oy) {
+            const lines = [];
+            for (let c = 0; c <= cols; c++) {
+                const x = ox + c * s;
+                lines.push(`<line x1="${x}" y1="${oy}" x2="${x}" y2="${oy + rows * s}" stroke="#cbd5e1" stroke-width="1.2"/>`);
+            }
+            for (let r = 0; r <= rows; r++) {
+                const y = oy + r * s;
+                lines.push(`<line x1="${ox}" y1="${y}" x2="${ox + cols * s}" y2="${y}" stroke="#cbd5e1" stroke-width="1.2"/>`);
+            }
+            return lines.join("");
+        }
+        function renderDissectionSvg(exampleIdx, isAfter, isInteractive = false) {
+            const s = 34, ox = 34, oy = 34;
+            const placed = new Set(toolState.p5TriDissectPlaced || []);
+
+            if (exampleIdx === 0) {
+                const grid = buildGridLines(6, 4, s, ox, oy);
+                const x = c => ox + c * s;
+                const y = r => oy + r * s;
+                const blue = `${x(0)},${y(0)} ${x(3)},${y(2)} ${x(3)},${y(4)} ${x(0)},${y(4)}`;
+                const yellowBefore = `${x(3)},${y(2)} ${x(6)},${y(4)} ${x(3)},${y(4)}`;
+                const yellowAfter = `${x(0)},${y(0)} ${x(3)},${y(0)} ${x(3)},${y(2)}`;
+                const isYellowPlaced = placed.has("yellow");
+                const targetDx = -3 * s;
+                const targetDy = -2 * s;
+                return `
+                    <svg viewBox="0 0 280 205" class="w-full max-w-[440px] h-auto touch-none select-none">
+                        <defs>
+                            <marker id="arr-pink-0" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#ec4899"/>
+                            </marker>
+                        </defs>
+                        ${grid}
+                        <polygon points="${blue}" fill="#bae6fd" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
+                        ${isInteractive ? `
+                            <polygon points="${yellowAfter}" fill="${isYellowPlaced ? '#fef9c3' : 'rgba(236,72,153,0.12)'}" stroke="${isYellowPlaced ? '#0f172a' : '#ec4899'}" stroke-width="2" ${isYellowPlaced ? '' : 'stroke-dasharray="5 4"'} stroke-linejoin="round" pointer-events="none"/>
+                            ${isYellowPlaced ? `
+                                <line x1="${x(3)}" y1="${y(2)}" x2="${x(6)}" y2="${y(4)}" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="5 4" pointer-events="none"/>
+                                <line x1="${x(3)}" y1="${y(4)}" x2="${x(6)}" y2="${y(4)}" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="5 4" pointer-events="none"/>
+                            ` : `
+                                <path d="M ${x(3.7)},${y(2.8)} Q ${x(4.1)},${y(1.8)} ${x(3.1)},${y(1.2)}" fill="none" stroke="#ec4899" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arr-pink-0)" pointer-events="none"/>
+                                <g data-target-x="${targetDx}" data-target-y="${targetDy}" style="cursor:grab;" onmousedown="startDragDissectPiece(event,'yellow')" ontouchstart="startDragDissectPiece(event,'yellow')">
+                                    <polygon points="${yellowBefore}" fill="#fef9c3" stroke="#d97706" stroke-width="2.5" stroke-linejoin="round"/>
+                                    <text x="${x(3.9)}" y="${y(3.45)}" text-anchor="middle" font-size="10" font-weight="800" fill="#92400e" pointer-events="none">DRAG</text>
+                                </g>
+                            `}
+                        ` : isAfter ? `
+                            <polygon points="${yellowAfter}" fill="#fef9c3" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
+                            <line x1="${x(3)}" y1="${y(2)}" x2="${x(6)}" y2="${y(4)}" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="5 4" pointer-events="none"/>
+                            <line x1="${x(3)}" y1="${y(4)}" x2="${x(6)}" y2="${y(4)}" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="5 4" pointer-events="none"/>
+                            <path d="M ${x(3.7)},${y(2.8)} Q ${x(4.1)},${y(1.8)} ${x(3.1)},${y(1.2)}" fill="none" stroke="#ec4899" stroke-width="2.2" marker-end="url(#arr-pink-0)" pointer-events="none"/>
+                        ` : `
+                            <polygon points="${yellowBefore}" fill="#fef9c3" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
+                            <line x1="${x(0.08)}" y1="${y(-0.22)}" x2="${x(0.92)}" y2="${y(-0.22)}" stroke="#ec4899" stroke-width="1.8" marker-start="url(#arr-pink-0)" marker-end="url(#arr-pink-0)" pointer-events="none"/>
+                            <text x="${x(0.5)}" y="${y(-0.36)}" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a" pointer-events="none">1 cm</text>
+                        `}
+                        <text x="${x(0) - 10}" y="${y(0) - 6}" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">A</text>
+                        <text x="${x(3)}" y="${y(0) - 6}" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">E</text>
+                        <text x="${x(6) + 4}" y="${y(0) - 6}" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">B</text>
+                        <text x="${x(0) - 10}" y="${y(4) + 16}" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">D</text>
+                        <text x="${x(3)}" y="${y(4) + 16}" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">F</text>
+                        <text x="${x(6) + 4}" y="${y(4) + 16}" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">C</text>
+                    </svg>
+                `;
+            }
+
+            if (exampleIdx === 1) {
+                const grid = buildGridLines(4, 4, s, ox + 28, oy);
+                const x = c => ox + 28 + c * s;
+                const y = r => oy + r * s;
+                const blue = `${x(0)},${y(4)} ${x(1.5)},${y(2)} ${x(3.5)},${y(2)} ${x(4)},${y(4)}`;
+                const greenBefore = `${x(1.5)},${y(2)} ${x(3)},${y(0)} ${x(3)},${y(2)}`;
+                const yellowBefore = `${x(3)},${y(0)} ${x(3.5)},${y(2)} ${x(3)},${y(2)}`;
+                const greenAfter = `${x(0)},${y(4)} ${x(0)},${y(2)} ${x(1.5)},${y(2)}`;
+                const yellowAfter = `${x(3.5)},${y(2)} ${x(4)},${y(2)} ${x(4)},${y(4)}`;
+                const isGreenPlaced = placed.has("green");
+                const isYellowPlaced = placed.has("yellow");
+                return `
+                    <svg viewBox="0 0 260 205" class="w-full max-w-[420px] h-auto touch-none select-none">
+                        <defs>
+                            <marker id="arr-pink-1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#ec4899"/>
+                            </marker>
+                        </defs>
+                        ${grid}
+                        <polygon points="${blue}" fill="#bae6fd" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
+                        ${isInteractive ? `
+                            <polygon points="${greenAfter}" fill="${isGreenPlaced ? '#bbf7d0' : 'rgba(16,185,129,0.12)'}" stroke="${isGreenPlaced ? '#0f172a' : '#10b981'}" stroke-width="2" ${isGreenPlaced ? '' : 'stroke-dasharray="5 4"'} stroke-linejoin="round" pointer-events="none"/>
+                            <polygon points="${yellowAfter}" fill="${isYellowPlaced ? '#fef9c3' : 'rgba(234,179,8,0.16)'}" stroke="${isYellowPlaced ? '#0f172a' : '#eab308'}" stroke-width="2" ${isYellowPlaced ? '' : 'stroke-dasharray="5 4"'} stroke-linejoin="round" pointer-events="none"/>
+                            ${isGreenPlaced ? '' : `
+                                <path d="M ${x(2.3)},${y(1.8)} Q ${x(1.5)},${y(1.0)} ${x(0.5)},${y(1.9)}" fill="none" stroke="#ec4899" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-pink-1)" pointer-events="none"/>
+                                <g data-target-x="${-1.5 * s}" data-target-y="${2 * s}" style="cursor:grab;" onmousedown="startDragDissectPiece(event,'green')" ontouchstart="startDragDissectPiece(event,'green')">
+                                    <polygon points="${greenBefore}" fill="#bbf7d0" stroke="#059669" stroke-width="2.5" stroke-linejoin="round"/>
+                                </g>
+                            `}
+                            ${isYellowPlaced ? '' : `
+                                <path d="M ${x(3.15)},${y(1.5)} Q ${x(3.6)},${y(1.2)} ${x(3.85)},${y(1.9)}" fill="none" stroke="#ec4899" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-pink-1)" pointer-events="none"/>
+                                <g data-target-x="${0.5 * s}" data-target-y="${2 * s}" style="cursor:grab;" onmousedown="startDragDissectPiece(event,'yellow')" ontouchstart="startDragDissectPiece(event,'yellow')">
+                                    <polygon points="${yellowBefore}" fill="#fef9c3" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round"/>
+                                </g>
+                            `}
+                        ` : isAfter ? `
+                            <polygon points="${greenAfter}" fill="#bbf7d0" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
+                            <polygon points="${yellowAfter}" fill="#fef9c3" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
+                            <line x1="${x(1.5)}" y1="${y(2)}" x2="${x(3)}" y2="${y(0)}" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="5 4" pointer-events="none"/>
+                            <line x1="${x(3)}" y1="${y(0)}" x2="${x(3.5)}" y2="${y(2)}" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="5 4" pointer-events="none"/>
+                            <line x1="${x(3)}" y1="${y(0)}" x2="${x(3)}" y2="${y(2)}" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="4 4" pointer-events="none"/>
+                            <path d="M ${x(2.3)},${y(1.8)} Q ${x(1.5)},${y(1.0)} ${x(0.5)},${y(1.9)}" fill="none" stroke="#ec4899" stroke-width="2" marker-end="url(#arr-pink-1)" pointer-events="none"/>
+                            <path d="M ${x(3.15)},${y(1.5)} Q ${x(3.6)},${y(1.2)} ${x(3.85)},${y(1.9)}" fill="none" stroke="#ec4899" stroke-width="2" marker-end="url(#arr-pink-1)" pointer-events="none"/>
+                        ` : `
+                            <polygon points="${greenBefore}" fill="#bbf7d0" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
+                            <polygon points="${yellowBefore}" fill="#fef9c3" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
+                            <line x1="${x(0.08)}" y1="${y(-0.22)}" x2="${x(0.92)}" y2="${y(-0.22)}" stroke="#ec4899" stroke-width="1.8" marker-start="url(#arr-pink-1)" marker-end="url(#arr-pink-1)" pointer-events="none"/>
+                            <text x="${x(0.5)}" y="${y(-0.36)}" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a" pointer-events="none">1 cm</text>
+                        `}
+                        <text x="${x(0) - 10}" y="${y(0) - 5}" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">P</text>
+                        <text x="${x(3)}" y="${y(0) - 5}" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">T</text>
+                        <text x="${x(4) + 5}" y="${y(0) - 5}" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">Q</text>
+                        <text x="${x(0) - 14}" y="${y(2) + 4}" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">U</text>
+                        <text x="${x(4) + 5}" y="${y(2) + 4}" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">V</text>
+                        <text x="${x(0) - 10}" y="${y(4) + 16}" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">S</text>
+                        <text x="${x(4) + 5}" y="${y(4) + 16}" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">R</text>
+                    </svg>
+                `;
+            }
+
+            const grid = buildGridLines(4, 4, s, ox + 28, oy);
+            const x = c => ox + 28 + c * s;
+            const y = r => oy + r * s;
+            const blue = `${x(2)},${y(2)} ${x(4)},${y(4)} ${x(2)},${y(4)}`;
+            const yellowBefore = `${x(0)},${y(0)} ${x(2)},${y(2)} ${x(1)},${y(2)}`;
+            const greenBefore = `${x(1)},${y(2)} ${x(2)},${y(2)} ${x(2)},${y(4)}`;
+            const yellowAfter = `${x(2)},${y(2)} ${x(3)},${y(2)} ${x(4)},${y(4)}`;
+            const greenAfter = `${x(3)},${y(2)} ${x(4)},${y(2)} ${x(4)},${y(4)}`;
+            const isYellowPlaced = placed.has("yellow");
+            const isGreenPlaced = placed.has("green");
+            return `
+                <svg viewBox="0 0 260 205" class="w-full max-w-[420px] h-auto touch-none select-none">
+                    <defs>
+                        <marker id="arr-pink-2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#ec4899"/>
+                        </marker>
+                    </defs>
+                    ${grid}
+                    <polygon points="${blue}" fill="#bae6fd" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
+                    ${isInteractive ? `
+                        <polygon points="${yellowAfter}" fill="${isYellowPlaced ? '#fef9c3' : 'rgba(234,179,8,0.16)'}" stroke="${isYellowPlaced ? '#0f172a' : '#eab308'}" stroke-width="2" ${isYellowPlaced ? '' : 'stroke-dasharray="5 4"'} stroke-linejoin="round" pointer-events="none"/>
+                        <polygon points="${greenAfter}" fill="${isGreenPlaced ? '#bbf7d0' : 'rgba(16,185,129,0.12)'}" stroke="${isGreenPlaced ? '#0f172a' : '#10b981'}" stroke-width="2" ${isGreenPlaced ? '' : 'stroke-dasharray="5 4"'} stroke-linejoin="round" pointer-events="none"/>
+                        ${isYellowPlaced ? '' : `
+                            <path d="M ${x(1.2)},${y(1.2)} Q ${x(2.4)},${y(0.9)} ${x(2.6)},${y(2.3)}" fill="none" stroke="#ec4899" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-pink-2)" pointer-events="none"/>
+                            <g data-target-x="${2 * s}" data-target-y="${2 * s}" style="cursor:grab;" onmousedown="startDragDissectPiece(event,'yellow')" ontouchstart="startDragDissectPiece(event,'yellow')">
+                                <polygon points="${yellowBefore}" fill="#fef9c3" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round"/>
+                            </g>
+                        `}
+                        ${isGreenPlaced ? '' : `
+                            <line x1="${x(1.75)}" y1="${y(2.8)}" x2="${x(3.75)}" y2="${y(2.8)}" stroke="#ec4899" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-pink-2)" pointer-events="none"/>
+                            <g data-target-x="${2 * s}" data-target-y="${0}" style="cursor:grab;" onmousedown="startDragDissectPiece(event,'green')" ontouchstart="startDragDissectPiece(event,'green')">
+                                <polygon points="${greenBefore}" fill="#bbf7d0" stroke="#059669" stroke-width="2.5" stroke-linejoin="round"/>
+                            </g>
+                        `}
+                    ` : isAfter ? `
+                        <polygon points="${yellowAfter}" fill="#fef9c3" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
+                        <polygon points="${greenAfter}" fill="#bbf7d0" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
+                        <line x1="${x(0)}" y1="${y(0)}" x2="${x(2)}" y2="${y(2)}" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="5 4" pointer-events="none"/>
+                        <line x1="${x(0)}" y1="${y(0)}" x2="${x(2)}" y2="${y(4)}" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="5 4" pointer-events="none"/>
+                        <line x1="${x(1)}" y1="${y(2)}" x2="${x(2)}" y2="${y(2)}" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="4 4" pointer-events="none"/>
+                        <path d="M ${x(1.2)},${y(1.2)} Q ${x(2.4)},${y(0.9)} ${x(2.6)},${y(2.3)}" fill="none" stroke="#ec4899" stroke-width="2" marker-end="url(#arr-pink-2)" pointer-events="none"/>
+                        <line x1="${x(1.75)}" y1="${y(2.8)}" x2="${x(3.75)}" y2="${y(2.8)}" stroke="#ec4899" stroke-width="2" marker-end="url(#arr-pink-2)" pointer-events="none"/>
+                    ` : `
+                        <polygon points="${yellowBefore}" fill="#fef9c3" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
+                        <polygon points="${greenBefore}" fill="#bbf7d0" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
+                        <line x1="${x(0.08)}" y1="${y(-0.22)}" x2="${x(0.92)}" y2="${y(-0.22)}" stroke="#ec4899" stroke-width="1.8" marker-start="url(#arr-pink-2)" marker-end="url(#arr-pink-2)" pointer-events="none"/>
+                        <text x="${x(0.5)}" y="${y(-0.36)}" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a" pointer-events="none">1 cm</text>
+                    `}
+                    <text x="${x(0) - 10}" y="${y(0) - 5}" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">E</text>
+                    <text x="${x(2)}" y="${y(0) - 5}" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">J</text>
+                    <text x="${x(4) + 5}" y="${y(0) - 5}" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">F</text>
+                    <text x="${x(2) - 2}" y="${y(2) - 6}" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">L</text>
+                    <text x="${x(4) + 5}" y="${y(2) + 4}" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">M</text>
+                    <text x="${x(0) - 12}" y="${y(4) + 16}" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">H</text>
+                    <text x="${x(2)}" y="${y(4) + 16}" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">K</text>
+                    <text x="${x(4) + 5}" y="${y(4) + 16}" font-size="13" font-weight="800" fill="#0f172a" pointer-events="none">G</text>
+                </svg>
+            `;
+        }
         function renderTriangleAreaTool(stage) {
+            const isDissect = toolState.p5TriAreaTab === "dissect";
+            const tabButtons = `
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="setP5TriAreaTab('explorer')"
+                        class="px-4 py-2 rounded-full font-bold text-xs sm:text-sm cursor-pointer transition ${
+                            !isDissect ? "bg-indigo-600 text-white shadow-xs" : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                        }">
+                        Area Explorer
+                    </button>
+                    <button type="button" onclick="setP5TriAreaTab('dissect')"
+                        class="px-4 py-2 rounded-full font-bold text-xs sm:text-sm cursor-pointer transition ${
+                            isDissect ? "bg-indigo-600 text-white shadow-xs" : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                        }">
+                        Dissection - Cut and Paste
+                    </button>
+                </div>
+            `;
+
+            if (isDissect) {
+                const idx = toolState.p5TriDissectIdx;
+                const isAfter = toolState.p5TriDissectState === 1;
+                const examples = [
+                    {
+                        label: "Triangle ACD (Right-Angled)",
+                        note: "ABCD is the related rectangle of Triangle ACD.",
+                        line1: `Area of Triangle ACD = Area of rectangle AEFD`,
+                        line2: `= ${renderStackedFraction(1, 2, "sm")} of area of rectangle ABCD`,
+                        line3: `= ${renderStackedFraction(1, 2, "sm")} × 24 cm²`,
+                        ans: `= 12 cm²`
+                    },
+                    {
+                        label: "Triangle STR (Acute)",
+                        note: "Area of Triangle STR is ½ the area of its related square PQRS.",
+                        line1: `Area of Triangle STR = ${renderStackedFraction(1, 2, "sm")} × 4 cm × 4 cm`,
+                        line2: `= ${renderStackedFraction(1, 2, "sm")} × 16 cm²`,
+                        line3: "",
+                        ans: `= 8 cm²`
+                    },
+                    {
+                        label: "Triangle EGK (Obtuse)",
+                        note: "Area of Triangle EGK is ½ the area of its related rectangle JFGK.",
+                        line1: `Area of Triangle EGK = ${renderStackedFraction(1, 2, "sm")} × 2 cm × 4 cm`,
+                        line2: `= ${renderStackedFraction(1, 2, "sm")} × 8 cm²`,
+                        line3: "",
+                        ans: `= 4 cm²`
+                    }
+                ];
+                const ex = examples[idx];
+
+                stage.innerHTML = `
+                    <div class="space-y-4">
+                        ${tabButtons}
+                        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex flex-wrap gap-2">
+                                    ${examples.map((e, i) => `
+                                        <button type="button" onclick="setP5TriDissectIdx(${i})"
+                                            class="px-3.5 py-2 rounded-xl font-bold text-xs cursor-pointer transition ${
+                                                idx === i ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                                            }">${e.label}</button>
+                                    `).join("")}
+                                </div>
+                                <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl">
+                                    <button type="button" onclick="setP5TriDissectState(0)" class="px-3 py-1.5 rounded-lg font-bold text-xs cursor-pointer ${!isAfter ? 'bg-white shadow-xs text-slate-900' : 'text-slate-600'}">Before Cut</button>
+                                    <button type="button" onclick="setP5TriDissectState(1)" class="px-3 py-1.5 rounded-lg font-bold text-xs cursor-pointer ${isAfter ? 'bg-rose-500 shadow-xs text-white' : 'text-slate-600'}">After Cut &amp; Paste</button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-11 gap-4 items-center">
+                                <div class="lg:col-span-5 flex flex-col items-center bg-slate-50 rounded-2xl border border-slate-200 p-3">
+                                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-1">Before Cut (1-cm grid)</span>
+                                    ${renderDissectionSvg(idx, false, false)}
+                                </div>
+                                <div class="lg:col-span-1 flex justify-center text-3xl text-rose-500 font-extrabold">→</div>
+                                <div class="lg:col-span-5 flex flex-col items-center bg-slate-50 rounded-2xl border ${toolState.p5TriDissectSolved ? 'border-emerald-400 ring-2 ring-emerald-100' : isAfter ? 'border-rose-300 ring-2 ring-rose-100' : 'border-slate-200'} p-3">
+                                    <span class="text-[11px] font-extrabold uppercase tracking-wider ${toolState.p5TriDissectSolved ? 'text-emerald-700' : isAfter ? 'text-rose-600' : 'text-slate-500'} mb-1">
+                                        ${toolState.p5TriDissectSolved ? `✓ Rectangle ${DISSECT_TARGETS[idx].name} Formed!` : `Drag the dissected triangle(s) into rectangle ${DISSECT_TARGETS[idx].name}`}
+                                    </span>
+                                    ${renderDissectionSvg(idx, isAfter, true)}
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 rounded-2xl border border-slate-200 px-4 py-3">
+                                <div class="text-xs sm:text-sm font-bold text-slate-700">
+                                    Pieces placed: <span class="text-indigo-700 font-extrabold">${(toolState.p5TriDissectPlaced || []).length} / ${DISSECT_PIECES[idx].length}</span>
+                                    ${toolState.p5TriDissectSolved ? `<span class="ml-2 text-emerald-700 font-extrabold">✓ Rectangle ${DISSECT_TARGETS[idx].name} (${DISSECT_TARGETS[idx].area} cm²)</span>` : `<span class="ml-2 text-slate-500 font-medium">Drag the highlighted piece(s) to the dashed slot.</span>`}
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" onclick="resetDissectPieces()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs cursor-pointer">Reset Pieces</button>
+                                    <button type="button" onclick="revealDissectPieces()" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs cursor-pointer">Auto-Place</button>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-1.5 text-sm sm:text-base font-bold text-slate-900">
+                                <p class="text-rose-600 font-extrabold">${ex.note}</p>
+                                <p>${ex.line1}</p>
+                                <p class="pl-4 sm:pl-16">${ex.line2}</p>
+                                ${ex.line3 ? `<p class="pl-4 sm:pl-16">${ex.line3}</p>` : ""}
+                                <p class="pl-4 sm:pl-16 text-indigo-800 text-lg font-extrabold">${ex.ans}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
             const b = toolState.triBase;
             const h = toolState.triHeight;
             const area = 0.5 * b * h;
@@ -1491,39 +1951,42 @@
             const yApex = y0 - h * scale;
 
             stage.innerHTML = `
-                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-5">
-                    <div class="flex flex-wrap justify-center gap-3">
-                        <div class="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-2xl border">
-                            <span class="text-xs font-bold">Base:</span>
-                            <button type="button" onclick="updateTriangleArea('base', ${b - 1})" class="w-8 h-8 rounded-lg bg-white border font-bold cursor-pointer">−</button>
-                            <span class="font-extrabold text-sm">${b} cm</span>
-                            <button type="button" onclick="updateTriangleArea('base', ${b + 1})" class="w-8 h-8 rounded-lg bg-white border font-bold cursor-pointer">+</button>
+                <div class="space-y-4">
+                    ${tabButtons}
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-5">
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <div class="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-2xl border">
+                                <span class="text-xs font-bold">Base:</span>
+                                <button type="button" onclick="updateTriangleArea('base', ${b - 1})" class="w-8 h-8 rounded-lg bg-white border font-bold cursor-pointer">−</button>
+                                <span class="font-extrabold text-sm">${b} cm</span>
+                                <button type="button" onclick="updateTriangleArea('base', ${b + 1})" class="w-8 h-8 rounded-lg bg-white border font-bold cursor-pointer">+</button>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-2xl border">
+                                <span class="text-xs font-bold">Height:</span>
+                                <button type="button" onclick="updateTriangleArea('height', ${h - 1})" class="w-8 h-8 rounded-lg bg-white border font-bold cursor-pointer">−</button>
+                                <span class="font-extrabold text-sm">${h} cm</span>
+                                <button type="button" onclick="updateTriangleArea('height', ${h + 1})" class="w-8 h-8 rounded-lg bg-white border font-bold cursor-pointer">+</button>
+                            </div>
+                            <div class="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-2xl border">
+                                <span class="text-xs font-bold">Slide Apex:</span>
+                                <button type="button" onclick="updateTriangleArea('apex', ${toolState.triApexOffset - 1})" class="w-8 h-8 rounded-lg bg-white border font-bold cursor-pointer">←</button>
+                                <button type="button" onclick="updateTriangleArea('apex', ${toolState.triApexOffset + 1})" class="w-8 h-8 rounded-lg bg-white border font-bold cursor-pointer">→</button>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-2xl border">
-                            <span class="text-xs font-bold">Height:</span>
-                            <button type="button" onclick="updateTriangleArea('height', ${h - 1})" class="w-8 h-8 rounded-lg bg-white border font-bold cursor-pointer">−</button>
-                            <span class="font-extrabold text-sm">${h} cm</span>
-                            <button type="button" onclick="updateTriangleArea('height', ${h + 1})" class="w-8 h-8 rounded-lg bg-white border font-bold cursor-pointer">+</button>
-                        </div>
-                        <div class="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-2xl border">
-                            <span class="text-xs font-bold">Slide Apex:</span>
-                            <button type="button" onclick="updateTriangleArea('apex', ${toolState.triApexOffset - 1})" class="w-8 h-8 rounded-lg bg-white border font-bold cursor-pointer">←</button>
-                            <button type="button" onclick="updateTriangleArea('apex', ${toolState.triApexOffset + 1})" class="w-8 h-8 rounded-lg bg-white border font-bold cursor-pointer">→</button>
-                        </div>
-                    </div>
 
-                    <div class="flex justify-center">
-                        <svg viewBox="0 0 380 245" class="w-full max-w-[420px] h-56 bg-slate-50 rounded-2xl border border-slate-200">
-                            <line x1="20" y1="${y0}" x2="360" y2="${y0}" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 4"/>
-                            <polygon points="${x0},${y0} ${x1},${y0} ${xApex},${yApex}" fill="rgba(79, 70, 229, 0.25)" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round"/>
-                            <line x1="${xApex}" y1="${yApex}" x2="${xApex}" y2="${y0}" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="5 4"/>
-                            <text x="${(x0 + x1) / 2}" y="${y0 + 18}" text-anchor="middle" font-size="12" font-weight="800" fill="#1e293b">Base = ${b} cm</text>
-                            <text x="${xApex + 8}" y="${(y0 + yApex) / 2}" font-size="12" font-weight="800" fill="#e11d48">Height = ${h} cm</text>
-                        </svg>
-                    </div>
+                        <div class="flex justify-center">
+                            <svg viewBox="0 0 380 245" class="w-full max-w-[420px] h-56 bg-slate-50 rounded-2xl border border-slate-200">
+                                <line x1="20" y1="${y0}" x2="360" y2="${y0}" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 4"/>
+                                <polygon points="${x0},${y0} ${x1},${y0} ${xApex},${yApex}" fill="rgba(79, 70, 229, 0.25)" stroke="#4f46e5" stroke-width="3" stroke-linejoin="round"/>
+                                <line x1="${xApex}" y1="${yApex}" x2="${xApex}" y2="${y0}" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="5 4"/>
+                                <text x="${(x0 + x1) / 2}" y="${y0 + 18}" text-anchor="middle" font-size="12" font-weight="800" fill="#1e293b">Base = ${b} cm</text>
+                                <text x="${xApex + 8}" y="${(y0 + yApex) / 2}" font-size="12" font-weight="800" fill="#e11d48">Height = ${h} cm</text>
+                            </svg>
+                        </div>
 
-                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-center font-extrabold text-indigo-950 text-base sm:text-lg">
-                        Area = ${renderStackedFraction(1, 2, "md")} × Base × Height = ${renderStackedFraction(1, 2, "md")} × ${b} × ${h} = ${area} cm²
+                        <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-center font-extrabold text-indigo-950 text-base sm:text-lg">
+                            Area = ${renderStackedFraction(1, 2, "md")} × Base × Height = ${renderStackedFraction(1, 2, "md")} × ${b} × ${h} = ${area} cm²
+                        </div>
                     </div>
                 </div>
             `;
@@ -1532,1116 +1995,573 @@
         // ==========================================
         // 5C. UNIT CUBES & CUBOID VOLUME (P5) — DOT GRID & VIEWS
         // ==========================================
-        function updateCuboidDim(dim, delta) {
-            if (dim === "L") toolState.volL = Math.max(1, Math.min(5, toolState.volL + delta));
-            if (dim === "B") toolState.volB = Math.max(1, Math.min(5, toolState.volB + delta));
-            if (dim === "H") toolState.volH = Math.max(1, Math.min(4, toolState.volH + delta));
+        function updateVolDim(dim, val) {
+            const clamped = Math.max(1, Math.min(4, val));
+            if (dim === "L") toolState.volL = clamped;
+            if (dim === "B") toolState.volB = clamped;
+            if (dim === "H") toolState.volH = clamped;
             renderActiveManipulative();
         }
-        function setVolView(view) {
-            toolState.volView = view;
-            renderActiveManipulative();
-        }
-        function setVolSolid(solid) {
-            toolState.volSolid = solid;
-            renderActiveManipulative();
-        }
-        function getVolSolidCubes() {
-            const solid = toolState.volSolid;
-            const cubes = [];
-            if (solid === "cuboid") {
-                for (let y = 0; y < toolState.volH; y++) {
-                    for (let z = 0; z < toolState.volB; z++) {
-                        for (let x = 0; x < toolState.volL; x++) {
-                            cubes.push([x, y, z]);
-                        }
-                    }
-                }
-            } else if (solid === "lshape") {
-                for (let x = 0; x < 3; x++) {
-                    for (let z = 0; z < 2; z++) {
-                        cubes.push([x, 0, z]);
-                    }
-                }
-                for (let z = 0; z < 2; z++) {
-                    cubes.push([0, 1, z]);
-                }
-            } else if (solid === "tower") {
-                for (let x = 0; x < 3; x++) {
-                    for (let z = 0; z < 3; z++) {
-                        if (x === 0 || z === 0) cubes.push([x, 0, z]);
-                    }
-                }
-                cubes.push([0, 1, 0], [0, 2, 0]);
-                cubes.push([1, 1, 0], [0, 1, 1]);
-            } else if (solid === "bridge") {
-                for (let x = 0; x < 3; x++) {
-                    for (let z = 0; z < 2; z++) {
-                        if (x === 0 || x === 2) cubes.push([x, 0, z]);
-                        cubes.push([x, 1, z]);
-                    }
+        function renderMiniGrid(cols, rows, fillCheck, colorClass) {
+            let cells = "";
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const active = fillCheck(c, r);
+                    cells += `<div class="w-7 h-7 rounded-[4px] border ${active ? colorClass : 'bg-white border-sky-200'}"></div>`;
                 }
             }
-            return cubes;
-        }
-        function renderSquareGridView(label, cells, maxCols, maxRows, fillCls, borderCls) {
-            const cellSet = new Set(cells.map(c => `${c[0]},${c[1]}`));
-            return `
-                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-2.5 flex flex-col items-center min-w-0">
-                    <span class="text-xs font-extrabold text-slate-800 mb-2">${label}</span>
-                    <div class="grid gap-0.5 p-1.5 bg-white rounded-xl border border-sky-200 w-full max-w-[180px]" style="grid-template-columns: repeat(${maxCols}, minmax(0, 1fr));">
-                        ${Array.from({ length: maxRows }).map((_, rIdx) => {
-                            const row = maxRows - 1 - rIdx;
-                            return Array.from({ length: maxCols }).map((_, col) => {
-                                const on = cellSet.has(`${col},${row}`);
-                                return `<div class="w-full aspect-square rounded-xs border ${on ? `${fillCls} ${borderCls} border-2` : 'bg-sky-50/70 border-sky-200'}"></div>`;
-                            }).join("");
-                        }).join("")}
-                    </div>
-                </div>
-            `;
+            return `<div class="grid gap-1" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">${cells}</div>`;
         }
         function renderVolumeCuboidTool(stage) {
-            const solid = toolState.volSolid;
-            const view = toolState.volView;
-            const cubeList = getVolSolidCubes();
-            const vol = cubeList.length;
-
-            // Isometric dot-grid basis vectors (every cube vertex snaps exactly to a dot)
-            const dx = 22, dy = 12, s = 24;
-            const ox = 190, oy = 185;
-
-            // Compute exact bounding box of the solid so it's never cut off and has minimal empty space
-            let minPx = Infinity, maxPx = -Infinity, minPy = Infinity, maxPy = -Infinity;
-            cubeList.forEach(([x, y, z]) => {
-                const px = ox + (x - z) * dx;
-                const py = oy + (x + z) * dy - y * s;
-                minPx = Math.min(minPx, px - dx);
-                maxPx = Math.max(maxPx, px + dx);
-                minPy = Math.min(minPy, py - s);
-                maxPy = Math.max(maxPy, py + 2 * dy);
-            });
-            const vbX = Math.min(minPx - 36, ox - 110);
-            const vbW = Math.max((maxPx + 36) - vbX, 260);
-            const vbY = minPy - 38;
-            const vbH = (maxPy + 34) - vbY;
-            const vbCenterX = vbX + vbW / 2;
-
-            // Dot lattice covering the dynamic viewBox cleanly
-            const dots = [];
-            for (let gx = -10; gx <= 10; gx++) {
-                for (let gy = -12; gy <= 12; gy++) {
-                    const px = ox + gx * dx;
-                    const py = oy + gy * dy;
-                    if (px >= vbX + 10 && px <= vbX + vbW - 10 && py >= vbY + 26 && py <= vbY + vbH - 22) {
-                        dots.push(`<circle cx="${px}" cy="${py}" r="2" fill="#94a3b8"/>`);
-                    }
-                }
-            }
-
-            // Sort cubes back-to-front (painter's algorithm)
-            const sortedCubes = [...cubeList].sort((a, b) => (a[0] + a[2] + a[1]) - (b[0] + b[2] + b[1]));
-            const cubeSvgs = sortedCubes.map(([x, y, z]) => {
-                const px = ox + (x - z) * dx;
-                const py = oy + (x + z) * dy - y * s;
-                return `
-                    <g>
-                        <!-- Top View: Amber -->
-                        <polygon points="${px},${py - s} ${px + dx},${py - s + dy} ${px},${py - s + 2 * dy} ${px - dx},${py - s + dy}" fill="#fcd34d" stroke="#b45309" stroke-width="1.4" stroke-linejoin="round"/>
-                        <!-- Front View: Sky Blue -->
-                        <polygon points="${px - dx},${py - s + dy} ${px},${py - s + 2 * dy} ${px},${py + 2 * dy} ${px - dx},${py + dy}" fill="#38bdf8" stroke="#0369a1" stroke-width="1.4" stroke-linejoin="round"/>
-                        <!-- Side View: Coral Rose -->
-                        <polygon points="${px},${py - s + 2 * dy} ${px + dx},${py - s + dy} ${px + dx},${py + dy} ${px},${py + 2 * dy}" fill="#fb7185" stroke="#be123c" stroke-width="1.4" stroke-linejoin="round"/>
-                    </g>
-                `;
-            }).join("");
-
-            // Orthogonal projections
-            const maxX = Math.max(4, ...cubeList.map(c => c[0] + 1));
-            const maxY = Math.max(4, ...cubeList.map(c => c[1] + 1));
-            const maxZ = Math.max(4, ...cubeList.map(c => c[2] + 1));
-            const actualMaxZ = Math.max(...cubeList.map(c => c[2] + 1));
-
-            const topCells = cubeList.map(([x, , z]) => [x, actualMaxZ - 1 - z]);
-            const frontCells = cubeList.map(([x, y]) => [x, y]);
-            const sideCells = cubeList.map(([, y, z]) => [actualMaxZ - 1 - z, y]);
-
-            const solidsMeta = {
-                cuboid: "Custom Cuboid",
-                lshape: "L-Shape Step",
-                tower: "Corner Tower",
-                bridge: "Bridge Arch"
-            };
+            const L = toolState.volL, B = toolState.volB, H = toolState.volH;
+            const vol = L * B * H;
+            const maxG = 4;
+            const topGrid = renderMiniGrid(maxG, maxG, (c, r) => c < L && r >= maxG - B, "bg-amber-400 border-amber-600");
+            const frontGrid = renderMiniGrid(maxG, maxG, (c, r) => c < L && r >= maxG - H, "bg-sky-400 border-sky-600");
+            const sideGrid = renderMiniGrid(maxG, maxG, (c, r) => c < B && r >= maxG - H, "bg-rose-400 border-rose-600");
 
             stage.innerHTML = `
-                <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-                    <!-- Solid selector -->
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex flex-wrap gap-1.5">
-                            ${Object.keys(solidsMeta).map(k => `
-                                <button type="button" onclick="setVolSolid('${k}')"
-                                    class="px-3.5 py-1.5 rounded-xl font-bold text-xs cursor-pointer transition ${
-                                        solid === k ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                                    }">${solidsMeta[k]}</button>
-                            `).join("")}
+                <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-5">
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <div class="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-2xl border">
+                            <span class="text-xs font-bold">Length:</span>
+                            <button type="button" onclick="updateVolDim('L', ${L - 1})" class="w-7 h-7 rounded-lg bg-white border font-bold cursor-pointer">−</button>
+                            <span class="font-extrabold text-sm">${L} cm</span>
+                            <button type="button" onclick="updateVolDim('L', ${L + 1})" class="w-7 h-7 rounded-lg bg-white border font-bold cursor-pointer">+</button>
                         </div>
-                        <div class="flex flex-wrap gap-1.5">
-                            ${[
-                                { id: "all", label: "All Views + Dot Grid" },
-                                { id: "3d", label: "3D Dot Grid" },
-                                { id: "top", label: "Top" },
-                                { id: "front", label: "Front" },
-                                { id: "side", label: "Side" }
-                            ].map(v => `
-                                <button type="button" onclick="setVolView('${v.id}')"
-                                    class="px-3 py-1.5 rounded-xl font-bold text-xs cursor-pointer transition ${
-                                        view === v.id ? "bg-slate-900 text-white" : "bg-white border border-slate-200 text-slate-700"
-                                    }">${v.label}</button>
-                            `).join("")}
+                        <div class="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-2xl border">
+                            <span class="text-xs font-bold">Breadth:</span>
+                            <button type="button" onclick="updateVolDim('B', ${B - 1})" class="w-7 h-7 rounded-lg bg-white border font-bold cursor-pointer">−</button>
+                            <span class="font-extrabold text-sm">${B} cm</span>
+                            <button type="button" onclick="updateVolDim('B', ${B + 1})" class="w-7 h-7 rounded-lg bg-white border font-bold cursor-pointer">+</button>
+                        </div>
+                        <div class="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-2xl border">
+                            <span class="text-xs font-bold">Height:</span>
+                            <button type="button" onclick="updateVolDim('H', ${H - 1})" class="w-7 h-7 rounded-lg bg-white border font-bold cursor-pointer">−</button>
+                            <span class="font-extrabold text-sm">${H} cm</span>
+                            <button type="button" onclick="updateVolDim('H', ${H + 1})" class="w-7 h-7 rounded-lg bg-white border font-bold cursor-pointer">+</button>
                         </div>
                     </div>
 
-                    ${solid === "cuboid" ? `
-                        <div class="flex flex-wrap justify-center gap-3">
-                            ${[
-                                { key: "L", label: "Length", val: toolState.volL },
-                                { key: "B", label: "Breadth", val: toolState.volB },
-                                { key: "H", label: "Height", val: toolState.volH }
-                            ].map(d => `
-                                <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-2xl border">
-                                    <span class="text-xs font-bold">${d.label}:</span>
-                                    <button type="button" onclick="updateCuboidDim('${d.key}', -1)" class="w-7 h-7 rounded-lg bg-white border font-bold cursor-pointer">−</button>
-                                    <span class="font-extrabold text-sm">${d.val} cm</span>
-                                    <button type="button" onclick="updateCuboidDim('${d.key}', 1)" class="w-7 h-7 rounded-lg bg-white border font-bold cursor-pointer">+</button>
-                                </div>
-                            `).join("")}
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 flex flex-col items-center gap-2">
+                            <div class="text-xs font-extrabold text-slate-800">Top View (L × B)</div>
+                            ${topGrid}
+                            <div class="text-xs font-bold text-amber-700">${L} × ${B} = ${L * B} unit squares</div>
                         </div>
-                    ` : ""}
-
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                        ${view === "all" || view === "3d" ? `
-                            <div class="${view === '3d' ? 'lg:col-span-12' : 'lg:col-span-6'} flex justify-center bg-amber-50/70 rounded-2xl border border-amber-200 p-3">
-                                <svg viewBox="${vbX.toFixed(1)} ${vbY.toFixed(1)} ${vbW.toFixed(1)} ${vbH.toFixed(1)}" class="w-full ${view === '3d' ? 'max-w-[780px] h-[460px] sm:h-[520px]' : 'max-w-[520px] h-72 sm:h-80'}">
-                                    ${dots.join("")}
-                                    ${cubeSvgs}
-                                    <text x="${vbCenterX.toFixed(1)}" y="${(vbY + 18).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#b45309">▼ Top View (Amber)</text>
-                                    <text x="${(vbX + 58).toFixed(1)}" y="${(vbY + vbH - 8).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">↗ Front View (Blue)</text>
-                                    <text x="${(vbX + vbW - 58).toFixed(1)}" y="${(vbY + vbH - 8).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#be123c">↖ Side View (Rose)</text>
-                                </svg>
-                            </div>
-                        ` : ""}
-
-                        ${view !== "3d" ? `
-                            <div class="${view === 'all' ? 'lg:col-span-6' : 'lg:col-span-12'} grid ${view === 'all' ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 max-w-xs mx-auto'} gap-3">
-                                ${view === "all" || view === "top" ? renderSquareGridView("Top View", topCells, maxX, maxZ, "bg-amber-300", "border-amber-700") : ""}
-                                ${view === "all" || view === "front" ? renderSquareGridView("Front View", frontCells, maxX, maxY, "bg-sky-400", "border-sky-800") : ""}
-                                ${view === "all" || view === "side" ? renderSquareGridView("Side View", sideCells, maxZ, maxY, "bg-rose-400", "border-rose-800") : ""}
-                            </div>
-                        ` : ""}
+                        <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 flex flex-col items-center gap-2">
+                            <div class="text-xs font-extrabold text-slate-800">Front View (L × H)</div>
+                            ${frontGrid}
+                            <div class="text-xs font-bold text-sky-700">${L} × ${H} = ${L * H} unit squares</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 flex flex-col items-center gap-2">
+                            <div class="text-xs font-extrabold text-slate-800">Side View (B × H)</div>
+                            ${sideGrid}
+                            <div class="text-xs font-bold text-rose-700">${B} × ${H} = ${B * H} unit squares</div>
+                        </div>
                     </div>
 
-                    <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-center font-extrabold text-indigo-950 text-sm sm:text-base">
-                        ${solid === "cuboid"
-                            ? `Volume = ${toolState.volL} cm × ${toolState.volB} cm × ${toolState.volH} cm = ${vol} cm³`
-                            : `${solidsMeta[solid]} Volume = ${vol} unit cubes (${vol} cm³)`
-                        }
+                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-center font-extrabold text-indigo-950 text-base sm:text-lg">
+                        Volume = Length × Breadth × Height = ${L} × ${B} × ${H} = ${vol} cm³
                     </div>
                 </div>
             `;
         }
 
         // ==========================================
-        // 5D. ANGLES (P5) — STRAIGHT LINE, VERTICALLY OPPOSITE & AT A POINT
+        // 5D. ANGLES (P5)
         // ==========================================
         function setP5AngleTab(tab) {
             toolState.p5AngleTab = tab;
             renderActiveManipulative();
         }
-        function updateP5Angles(field, val) {
-            if (field === "straightA") toolState.p5StraightA = Math.max(20, Math.min(160, val));
-            if (field === "vertDeg") toolState.p5VertDeg = Math.max(25, Math.min(155, val));
-            if (field === "pointA") {
-                const maxA = 340 - toolState.p5PointB;
-                toolState.p5PointA = Math.max(30, Math.min(maxA, val));
-            }
-            if (field === "pointB") {
-                const maxB = 340 - toolState.p5PointA;
-                toolState.p5PointB = Math.max(30, Math.min(maxB, val));
-            }
+        function setP5AngleVal(val) {
+            toolState.p5AngleVal = val;
             renderActiveManipulative();
-        }
-        function describeArcSector(cx, cy, r, startDeg, endDeg) {
-            const sRad = (-startDeg * Math.PI) / 180;
-            const eRad = (-endDeg * Math.PI) / 180;
-            const x1 = cx + r * Math.cos(sRad), y1 = cy + r * Math.sin(sRad);
-            const x2 = cx + r * Math.cos(eRad), y2 = cy + r * Math.sin(eRad);
-            const sweep = endDeg - startDeg;
-            const largeArc = Math.abs(sweep) > 180 ? 1 : 0;
-            return `M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${largeArc} 0 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`;
         }
         function renderP5AnglesTool(stage) {
             const tab = toolState.p5AngleTab;
+            const a = toolState.p5AngleVal;
+            const rem = tab === "straight" ? 180 - a : tab === "opposite" ? a : 360 - a;
+            const rad = (a * Math.PI) / 180;
+            const cx = 140, cy = 120, r = 82;
+            const x2 = cx + r * Math.cos(-rad);
+            const y2 = cy + r * Math.sin(-rad);
 
-            const tabButtons = `
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="setP5AngleTab('straight')"
-                        class="px-4 py-2 rounded-full font-bold text-xs sm:text-sm cursor-pointer transition ${
-                            tab === 'straight' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
-                        }">
-                        Angles on a Straight Line
-                    </button>
-                    <button type="button" onclick="setP5AngleTab('vert')"
-                        class="px-4 py-2 rounded-full font-bold text-xs sm:text-sm cursor-pointer transition ${
-                            tab === 'vert' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
-                        }">
-                        Vertically Opposite Angles
-                    </button>
-                    <button type="button" onclick="setP5AngleTab('point')"
-                        class="px-4 py-2 rounded-full font-bold text-xs sm:text-sm cursor-pointer transition ${
-                            tab === 'point' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
-                        }">
-                        Angles at a Point
-                    </button>
+            stage.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="setP5AngleTab('straight')" class="px-4 py-2 rounded-full font-bold text-xs cursor-pointer ${tab === 'straight' ? 'bg-indigo-600 text-white' : 'bg-white border text-slate-700'}">Angles on a Straight Line</button>
+                        <button type="button" onclick="setP5AngleTab('opposite')" class="px-4 py-2 rounded-full font-bold text-xs cursor-pointer ${tab === 'opposite' ? 'bg-indigo-600 text-white' : 'bg-white border text-slate-700'}">Vertically Opposite Angles</button>
+                        <button type="button" onclick="setP5AngleTab('point')" class="px-4 py-2 rounded-full font-bold text-xs cursor-pointer ${tab === 'point' ? 'bg-indigo-600 text-white' : 'bg-white border text-slate-700'}">Angles at a Point</button>
+                    </div>
+                    <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                        <div class="md:col-span-6 flex justify-center bg-slate-50 rounded-2xl border p-3">
+                            <svg viewBox="0 0 280 220" class="w-full max-w-[300px] h-auto">
+                                <line x1="${tab === 'point' ? cx : 30}" y1="${cy}" x2="250" y2="${cy}" stroke="#0f172a" stroke-width="3"/>
+                                <line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#4f46e5" stroke-width="3.5"/>
+                                ${tab === 'opposite' ? `<line x1="${cx}" y1="${cy}" x2="${cx - (x2 - cx)}" y2="${cy - (y2 - cy)}" stroke="#4f46e5" stroke-width="3.5"/>` : ''}
+                                <circle cx="${cx}" cy="${cy}" r="4.5" fill="#0f172a"/>
+                                <text x="${cx + 28}" y="${cy - 18}" font-size="14" font-weight="800" fill="#4f46e5">${a}°</text>
+                                <text x="${cx - 48}" y="${tab === 'point' ? cy + 28 : cy - 18}" font-size="14" font-weight="800" fill="#e11d48">${rem}°</text>
+                            </svg>
+                        </div>
+                        <div class="md:col-span-6 space-y-4">
+                            <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 font-bold text-indigo-950 text-sm sm:text-base">
+                                ${tab === 'straight' ? `∠a + ∠b = 180° → ${a}° + ${rem}° = 180°` : tab === 'opposite' ? `Vertically opposite angles are equal: ${a}° = ${rem}°` : `Angles at a point sum to 360° → ${a}° + ${rem}° = 360°`}
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                                    <span>Adjust Angle a</span>
+                                    <span class="text-indigo-700">${a}°</span>
+                                </div>
+                                <input type="range" min="20" max="${tab === 'point' ? 300 : 160}" value="${Math.min(a, tab === 'point' ? 300 : 160)}" oninput="setP5AngleVal(Number(this.value))" class="w-full">
+                            </div>
+                        </div>
+                    </div>
                 </div>
             `;
-
-            if (tab === "straight") {
-                const a = toolState.p5StraightA;
-                const b = 180 - a;
-                const cx = 180, cy = 175, len = 135;
-                const rad = (a * Math.PI) / 180;
-                const rx = cx + len * Math.cos(rad);
-                const ry = cy - len * Math.sin(rad);
-
-                const midA = (a / 2) * (Math.PI / 180);
-                const midB = (a + b / 2) * (Math.PI / 180);
-
-                stage.innerHTML = `
-                    <div class="space-y-4">
-                        ${tabButtons}
-                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                            <div class="flex flex-col items-center bg-slate-50 rounded-2xl border border-slate-200 p-4">
-                                <svg viewBox="0 0 360 220" class="w-full max-w-[380px] h-56">
-                                    <path d="${describeArcSector(cx, cy, 46, 0, a)}" fill="rgba(79, 70, 229, 0.25)" stroke="#4f46e5" stroke-width="2.5"/>
-                                    <path d="${describeArcSector(cx, cy, 46, a, 180)}" fill="rgba(16, 185, 129, 0.25)" stroke="#059669" stroke-width="2.5"/>
-                                    <line x1="30" y1="${cy}" x2="330" y2="${cy}" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
-                                    <line x1="${cx}" y1="${cy}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#4f46e5" stroke-width="4" stroke-linecap="round"/>
-                                    <circle cx="${cx}" cy="${cy}" r="6" fill="#e11d48"/>
-                                    <text x="${(cx + 68 * Math.cos(midA)).toFixed(1)}" y="${(cy - 68 * Math.sin(midA)).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#312e81">∠a = ${a}°</text>
-                                    <text x="${(cx + 68 * Math.cos(midB)).toFixed(1)}" y="${(cy - 68 * Math.sin(midB)).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#065f46">∠b = ${b}°</text>
-                                </svg>
-                                <div class="w-full max-w-xs mt-2">
-                                    <div class="flex justify-between text-xs font-extrabold text-indigo-700 mb-1">
-                                        <span>Adjust ∠a</span><span>${a}°</span>
-                                    </div>
-                                    <input type="range" min="20" max="160" value="${a}" oninput="updateP5Angles('straightA', parseInt(this.value))" class="w-full cursor-pointer"/>
-                                </div>
-                            </div>
-                            <div class="space-y-4">
-                                <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
-                                    <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 block">Property</span>
-                                    <p class="text-sm sm:text-base font-bold text-indigo-950 mt-1">Angles on a straight line always add up to <strong>180°</strong>.</p>
-                                </div>
-                                <div class="grid grid-cols-2 gap-3">
-                                    <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-center">
-                                        <span class="text-xs font-bold text-indigo-600 block">∠a</span>
-                                        <span class="text-2xl font-extrabold text-indigo-950">${a}°</span>
-                                    </div>
-                                    <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-center">
-                                        <span class="text-xs font-bold text-emerald-700 block">∠b</span>
-                                        <span class="text-2xl font-extrabold text-emerald-950">${b}°</span>
-                                    </div>
-                                </div>
-                                <div class="p-4 rounded-2xl bg-slate-900 text-white text-center font-extrabold text-lg">
-                                    ${a}° + ${b}° = 180°
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            } else if (tab === "vert") {
-                const a = toolState.p5VertDeg;
-                const b = 180 - a;
-                const cx = 180, cy = 120, len = 105;
-                const rad = (a * Math.PI) / 180;
-                const dx = len * Math.cos(rad);
-                const dy = len * Math.sin(rad);
-
-                const mid1 = (a / 2) * (Math.PI / 180);
-                const mid2 = (a + b / 2) * (Math.PI / 180);
-                const mid3 = (180 + a / 2) * (Math.PI / 180);
-                const mid4 = (180 + a + b / 2) * (Math.PI / 180);
-
-                stage.innerHTML = `
-                    <div class="space-y-4">
-                        ${tabButtons}
-                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                            <div class="flex flex-col items-center bg-slate-50 rounded-2xl border border-slate-200 p-4">
-                                <svg viewBox="0 0 360 240" class="w-full max-w-[380px] h-60">
-                                    <path d="${describeArcSector(cx, cy, 40, 0, a)}" fill="rgba(244, 63, 94, 0.25)" stroke="#e11d48" stroke-width="2.5"/>
-                                    <path d="${describeArcSector(cx, cy, 40, 180, 180 + a)}" fill="rgba(244, 63, 94, 0.25)" stroke="#e11d48" stroke-width="2.5"/>
-                                    <path d="${describeArcSector(cx, cy, 40, a, 180)}" fill="rgba(14, 165, 233, 0.25)" stroke="#0284c7" stroke-width="2.5"/>
-                                    <path d="${describeArcSector(cx, cy, 40, 180 + a, 360)}" fill="rgba(14, 165, 233, 0.25)" stroke="#0284c7" stroke-width="2.5"/>
-                                    <line x1="${cx - len}" y1="${cy}" x2="${cx + len}" y2="${cy}" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
-                                    <line x1="${(cx - dx).toFixed(1)}" y1="${(cy + dy).toFixed(1)}" x2="${(cx + dx).toFixed(1)}" y2="${(cy - dy).toFixed(1)}" stroke="#4f46e5" stroke-width="4" stroke-linecap="round"/>
-                                    <circle cx="${cx}" cy="${cy}" r="6" fill="#0f172a"/>
-                                    <text x="${(cx + 62 * Math.cos(mid1)).toFixed(1)}" y="${(cy - 62 * Math.sin(mid1)).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#9f1239">∠a = ${a}°</text>
-                                    <text x="${(cx + 62 * Math.cos(mid3)).toFixed(1)}" y="${(cy - 62 * Math.sin(mid3)).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#9f1239">∠c = ${a}°</text>
-                                    <text x="${(cx + 62 * Math.cos(mid2)).toFixed(1)}" y="${(cy - 62 * Math.sin(mid2)).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#075985">∠b = ${b}°</text>
-                                    <text x="${(cx + 62 * Math.cos(mid4)).toFixed(1)}" y="${(cy - 62 * Math.sin(mid4)).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#075985">∠d = ${b}°</text>
-                                </svg>
-                                <div class="w-full max-w-xs mt-2">
-                                    <div class="flex justify-between text-xs font-extrabold text-rose-700 mb-1">
-                                        <span>Rotate Intersecting Line</span><span>${a}°</span>
-                                    </div>
-                                    <input type="range" min="25" max="155" value="${a}" oninput="updateP5Angles('vertDeg', parseInt(this.value))" class="w-full cursor-pointer"/>
-                                </div>
-                            </div>
-                            <div class="space-y-4">
-                                <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
-                                    <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 block">Property</span>
-                                    <p class="text-sm sm:text-base font-bold text-indigo-950 mt-1">When two straight lines intersect, <strong>vertically opposite angles are equal</strong>.</p>
-                                </div>
-                                <div class="grid grid-cols-2 gap-3">
-                                    <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-center">
-                                        <span class="text-xs font-bold text-rose-700 block">Opposite Pair 1</span>
-                                        <span class="text-xl font-extrabold text-rose-950">∠a = ∠c = ${a}°</span>
-                                    </div>
-                                    <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-center">
-                                        <span class="text-xs font-bold text-sky-700 block">Opposite Pair 2</span>
-                                        <span class="text-xl font-extrabold text-sky-950">∠b = ∠d = ${b}°</span>
-                                    </div>
-                                </div>
-                                <div class="p-4 rounded-2xl bg-slate-900 text-white text-center font-extrabold text-sm sm:text-base">
-                                    Adjacent sum: ${a}° + ${b}° = 180°
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            } else {
-                const a = toolState.p5PointA;
-                const b = toolState.p5PointB;
-                const c = 360 - a - b;
-                const cx = 180, cy = 125, len = 100;
-
-                const r1 = 0;
-                const r2 = (a * Math.PI) / 180;
-                const r3 = ((a + b) * Math.PI) / 180;
-
-                const m1 = (a / 2) * (Math.PI / 180);
-                const m2 = (a + b / 2) * (Math.PI / 180);
-                const m3 = (a + b + c / 2) * (Math.PI / 180);
-
-                stage.innerHTML = `
-                    <div class="space-y-4">
-                        ${tabButtons}
-                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                            <div class="flex flex-col items-center bg-slate-50 rounded-2xl border border-slate-200 p-4">
-                                <svg viewBox="0 0 360 250" class="w-full max-w-[380px] h-64">
-                                    <path d="${describeArcSector(cx, cy, 46, 0, a)}" fill="rgba(79, 70, 229, 0.25)" stroke="#4f46e5" stroke-width="2.5"/>
-                                    <path d="${describeArcSector(cx, cy, 46, a, a + b)}" fill="rgba(16, 185, 129, 0.25)" stroke="#059669" stroke-width="2.5"/>
-                                    <path d="${describeArcSector(cx, cy, 46, a + b, 360)}" fill="rgba(245, 158, 11, 0.25)" stroke="#d97706" stroke-width="2.5"/>
-                                    <line x1="${cx}" y1="${cy}" x2="${(cx + len * Math.cos(r1)).toFixed(1)}" y2="${(cy - len * Math.sin(r1)).toFixed(1)}" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
-                                    <line x1="${cx}" y1="${cy}" x2="${(cx + len * Math.cos(r2)).toFixed(1)}" y2="${(cy - len * Math.sin(r2)).toFixed(1)}" stroke="#4f46e5" stroke-width="4" stroke-linecap="round"/>
-                                    <line x1="${cx}" y1="${cy}" x2="${(cx + len * Math.cos(r3)).toFixed(1)}" y2="${(cy - len * Math.sin(r3)).toFixed(1)}" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
-                                    <circle cx="${cx}" cy="${cy}" r="6" fill="#e11d48"/>
-                                    <text x="${(cx + 68 * Math.cos(m1)).toFixed(1)}" y="${(cy - 68 * Math.sin(m1)).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#312e81">∠a = ${a}°</text>
-                                    <text x="${(cx + 68 * Math.cos(m2)).toFixed(1)}" y="${(cy - 68 * Math.sin(m2)).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#065f46">∠b = ${b}°</text>
-                                    <text x="${(cx + 68 * Math.cos(m3)).toFixed(1)}" y="${(cy - 68 * Math.sin(m3)).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">∠c = ${c}°</text>
-                                </svg>
-                                <div class="w-full max-w-xs space-y-2 mt-1">
-                                    <div>
-                                        <div class="flex justify-between text-xs font-extrabold text-indigo-700"><span>∠a</span><span>${a}°</span></div>
-                                        <input type="range" min="30" max="${340 - b}" value="${a}" oninput="updateP5Angles('pointA', parseInt(this.value))" class="w-full cursor-pointer"/>
-                                    </div>
-                                    <div>
-                                        <div class="flex justify-between text-xs font-extrabold text-emerald-700"><span>∠b</span><span>${b}°</span></div>
-                                        <input type="range" min="30" max="${340 - a}" value="${b}" oninput="updateP5Angles('pointB', parseInt(this.value))" class="w-full cursor-pointer"/>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="space-y-4">
-                                <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
-                                    <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 block">Property</span>
-                                    <p class="text-sm sm:text-base font-bold text-indigo-950 mt-1">Angles at a point always add up to <strong>360°</strong>.</p>
-                                </div>
-                                <div class="grid grid-cols-3 gap-2">
-                                    <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-center">
-                                        <span class="text-xs font-bold text-indigo-600 block">∠a</span>
-                                        <span class="text-xl font-extrabold text-indigo-950">${a}°</span>
-                                    </div>
-                                    <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-center">
-                                        <span class="text-xs font-bold text-emerald-700 block">∠b</span>
-                                        <span class="text-xl font-extrabold text-emerald-950">${b}°</span>
-                                    </div>
-                                    <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 text-center">
-                                        <span class="text-xs font-bold text-amber-700 block">∠c</span>
-                                        <span class="text-xl font-extrabold text-amber-950">${c}°</span>
-                                    </div>
-                                </div>
-                                <div class="p-4 rounded-2xl bg-slate-900 text-white text-center font-extrabold text-lg">
-                                    ${a}° + ${b}° + ${c}° = 360°
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }
         }
 
         // ==========================================
         // 5E. PROPERTIES OF TRIANGLES (P5)
         // ==========================================
-        function setP5TriTab(tab) {
-            toolState.p5TriTab = tab;
+        function setP5TriPropType(t) {
+            toolState.p5TriPropType = t;
             renderActiveManipulative();
         }
-        function setP5TriType(type) {
-            toolState.p5TriType = type;
-            renderActiveManipulative();
-        }
-        function updateP5TriTypeParam(field, val) {
-            if (field === "eqScale") toolState.p5TriEqScale = Math.max(60, Math.min(120, val));
-            if (field === "isoTop") toolState.p5TriIsoTop = Math.max(20, Math.min(140, val));
-            if (field === "rightA") toolState.p5TriRightA = Math.max(15, Math.min(75, val));
-            if (field === "scalA") {
-                const maxA = 155 - toolState.p5TriScalB;
-                toolState.p5TriScalA = Math.max(20, Math.min(maxA, val));
-            }
-            if (field === "scalB") {
-                const maxB = 155 - toolState.p5TriScalA;
-                toolState.p5TriScalB = Math.max(20, Math.min(maxB, val));
-            }
-            renderActiveManipulative();
-        }
-        function updateP5TriSum(field, val) {
-            if (field === "a") {
-                const maxA = 160 - toolState.p5TriSumB;
-                toolState.p5TriSumA = Math.max(20, Math.min(maxA, val));
-            }
-            if (field === "b") {
-                const maxB = 160 - toolState.p5TriSumA;
-                toolState.p5TriSumB = Math.max(20, Math.min(maxB, val));
-            }
-            renderActiveManipulative();
-        }
-        function nextP5TriFind() {
-            toolState.p5TriFindIdx = (toolState.p5TriFindIdx + 1) % 3;
-            toolState.p5TriShowAns = false;
-            renderActiveManipulative();
-        }
-        function toggleP5TriAns() {
-            toolState.p5TriShowAns = !toolState.p5TriShowAns;
-            renderActiveManipulative();
-        }
-        function updateP5TriDraw(field, val) {
-            if (field === "base") toolState.p5TriDrawBase = Math.max(3, Math.min(9, val));
-            if (field === "angle") toolState.p5TriDrawAngle = Math.max(30, Math.min(120, val));
-            if (field === "side") toolState.p5TriDrawSide = Math.max(3, Math.min(8, val));
+        function setP5TriIsoTop(val) {
+            toolState.p5TriIsoTop = val;
             renderActiveManipulative();
         }
         function renderP5TrianglesTool(stage) {
-            const tab = toolState.p5TriTab;
-            const tabButtons = `
-                <div class="flex flex-wrap gap-2">
-                    ${[
-                        { id: "types", label: "Types of Triangles" },
-                        { id: "sum", label: "Angle Sum of a Triangle" },
-                        { id: "find", label: "Finding Unknown Angles" },
-                        { id: "draw", label: "Drawing Triangles" }
-                    ].map(t => `
-                        <button type="button" onclick="setP5TriTab('${t.id}')"
-                            class="px-4 py-2 rounded-full font-bold text-xs sm:text-sm cursor-pointer transition ${
-                                tab === t.id ? "bg-indigo-600 text-white shadow-xs" : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
-                            }">${t.label}</button>
-                    `).join("")}
+            const t = toolState.p5TriPropType;
+            const isoTop = toolState.p5TriIsoTop;
+            const isoBase = Math.round(((180 - isoTop) / 2) * 10) / 10;
+            const info = {
+                equilateral: { name: "Equilateral Triangle", desc: "All 3 sides are equal and all 3 angles are always fixed at 60°.", angles: [60, 60, 60], color: "#4f46e5", fill: "rgba(79,70,229,0.16)" },
+                isosceles: { name: "Isosceles Triangle", desc: "Has 2 equal sides and 2 equal base angles opposite those sides.", angles: [isoTop, isoBase, isoBase], color: "#059669", fill: "rgba(5,150,105,0.16)" },
+                right: { name: "Right-Angled Triangle", desc: "Has one 90° right angle. The other two angles sum to 90°.", angles: [90, 50, 40], color: "#e11d48", fill: "rgba(225,29,72,0.16)" },
+                scalene: { name: "Scalene Triangle", desc: "All 3 sides and all 3 angles are different. Sum of angles = 180°.", angles: [75, 65, 40], color: "#d97706", fill: "rgba(217,119,6,0.16)" }
+            }[t];
+
+            stage.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-wrap gap-2">
+                        ${[
+                            ["equilateral", "Equilateral"],
+                            ["isosceles", "Isosceles"],
+                            ["right", "Right-Angled"],
+                            ["scalene", "Scalene"]
+                        ].map(([id, label]) => `
+                            <button type="button" onclick="setP5TriPropType('${id}')" class="px-4 py-2 rounded-full font-bold text-xs cursor-pointer ${t === id ? 'bg-slate-900 text-white' : 'bg-white border text-slate-700'}">${label}</button>
+                        `).join("")}
+                    </div>
+                    <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                        <div class="md:col-span-6 flex justify-center bg-slate-50 rounded-2xl border p-3">
+                            <svg viewBox="32 10 256 202" class="w-full max-w-[340px] h-[250px]">
+                                <polygon points="${t === 'right' ? '70,185 240,185 70,35' : t === 'scalene' ? '60,185 250,185 115,35' : '65,185 255,185 160,35'}" fill="${info.fill}" stroke="${info.color}" stroke-width="4" stroke-linejoin="round"/>
+                                <text x="${t === 'right' ? '82' : t === 'scalene' ? '115' : '160'}" y="${t === 'right' ? '65' : '68'}" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">${info.angles[0]}°</text>
+                                <text x="${t === 'right' ? '85' : '90'}" y="176" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">${info.angles[1]}°</text>
+                                <text x="${t === 'right' ? '210' : '225'}" y="176" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">${info.angles[2]}°</text>
+                            </svg>
+                        </div>
+                        <div class="md:col-span-6 space-y-4">
+                            <h3 class="text-xl font-extrabold text-slate-900">${info.name}</h3>
+                            <p class="text-sm text-slate-700 font-medium">${info.desc}</p>
+                            ${t === 'isosceles' ? `
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold text-emerald-700 mb-1">
+                                        <span>Adjust Top Angle</span>
+                                        <span>${isoTop}°</span>
+                                    </div>
+                                    <input type="range" min="20" max="140" value="${isoTop}" oninput="setP5TriIsoTop(Number(this.value))" class="w-full">
+                                </div>
+                            ` : ''}
+                            <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 font-bold text-sm text-indigo-950">
+                                Angle Sum: ${info.angles[0]}° + ${info.angles[1]}° + ${info.angles[2]}° = 180°
+                            </div>
+                        </div>
+                    </div>
                 </div>
             `;
-
-            if (tab === "types") {
-                const typeKey = toolState.p5TriType;
-                let tName = "", tDesc = "", pts = "", color = "", stroke = "", labels = [], controlsHtml = "";
-
-                if (typeKey === "equilateral") {
-                    const sc = toolState.p5TriEqScale / 100;
-                    const halfBase = 95 * sc;
-                    const h = halfBase * Math.sqrt(3);
-                    const cx = 160, by = 192;
-                    tName = "Equilateral Triangle";
-                    tDesc = "All 3 sides are equal and all 3 angles are always fixed at 60°—no matter how large or small the triangle is!";
-                    pts = `${cx},${(by - h).toFixed(1)} ${(cx + halfBase).toFixed(1)},${by} ${(cx - halfBase).toFixed(1)},${by}`;
-                    color = "rgba(79, 70, 229, 0.18)";
-                    stroke = "#4f46e5";
-                    labels = [
-                        { x: cx, y: by - h + 34, t: "60°" },
-                        { x: cx - halfBase + 34, y: by - 12, t: "60°" },
-                        { x: cx + halfBase - 34, y: by - 12, t: "60°" }
-                    ];
-                    controlsHtml = `
-                        <div class="space-y-2 pt-2">
-                            <div class="flex justify-between text-xs font-extrabold text-indigo-700">
-                                <span>Resize Equal Sides</span>
-                                <span>${toolState.p5TriEqScale}%</span>
-                            </div>
-                            <input type="range" min="60" max="115" value="${toolState.p5TriEqScale}" oninput="updateP5TriTypeParam('eqScale', parseInt(this.value))" class="w-full cursor-pointer"/>
-                            <p class="text-xs font-bold text-indigo-800 bg-white/80 rounded-xl p-2.5 border border-indigo-200">
-                                🔒 Angles stay locked at <strong>60° + 60° + 60° = 180°</strong>.
-                            </p>
-                        </div>
-                    `;
-                } else if (typeKey === "isosceles") {
-                    const top = toolState.p5TriIsoTop;
-                    const base = (180 - top) / 2;
-                    const baseRad = (base * Math.PI) / 180;
-                    const halfBase = 95;
-                    const h = Math.min(155, Math.max(24, halfBase * Math.tan(baseRad)));
-                    const cx = 160, by = 192;
-                    tName = "Isosceles Triangle";
-                    tDesc = "Has 2 equal sides and 2 equal base angles opposite those sides. Adjust the top angle to see both base angles change together!";
-                    pts = `${cx},${(by - h).toFixed(1)} ${cx + halfBase},${by} ${cx - halfBase},${by}`;
-                    color = "rgba(16, 185, 129, 0.18)";
-                    stroke = "#059669";
-                    labels = [
-                        { x: cx, y: by - h + 30, t: `${top}°` },
-                        { x: cx - halfBase + 36, y: by - 12, t: `${base}°` },
-                        { x: cx + halfBase - 36, y: by - 12, t: `${base}°` }
-                    ];
-                    controlsHtml = `
-                        <div class="space-y-2 pt-2">
-                            <div class="flex justify-between text-xs font-extrabold text-emerald-700">
-                                <span>Adjust Top Angle</span>
-                                <span>${top}°</span>
-                            </div>
-                            <input type="range" min="20" max="140" step="2" value="${top}" oninput="updateP5TriTypeParam('isoTop', parseInt(this.value))" class="w-full cursor-pointer"/>
-                            <p class="text-xs font-bold text-emerald-900 bg-white/80 rounded-xl p-2.5 border border-emerald-200">
-                                Each base angle = (180° − ${top}°) ÷ 2 = <strong>${base}°</strong>
-                            </p>
-                        </div>
-                    `;
-                } else if (typeKey === "right") {
-                    const a = toolState.p5TriRightA;
-                    const b = 90 - a;
-                    const x0 = 65, y0 = 192;
-                    const rad = (b * Math.PI) / 180;
-                    const maxW = 190, maxH = 155;
-                    let w = 155, h = w * Math.tan(rad);
-                    if (h > maxH) {
-                        h = maxH;
-                        w = h / Math.tan(rad);
-                    }
-                    tName = "Right-Angled Triangle";
-                    tDesc = "Has one right angle locked at 90°. Adjust the top acute angle to see the other acute angle update automatically!";
-                    pts = `${x0},${(y0 - h).toFixed(1)} ${x0},${y0} ${(x0 + w).toFixed(1)},${y0}`;
-                    color = "rgba(245, 158, 11, 0.18)";
-                    stroke = "#d97706";
-                    labels = [
-                        { x: x0 + 26, y: y0 - h + 40, t: `${a}°` },
-                        { x: x0 + 26, y: y0 - 12, t: "90°" },
-                        { x: x0 + w - 34, y: y0 - 12, t: `${b}°` }
-                    ];
-                    controlsHtml = `
-                        <div class="space-y-2 pt-2">
-                            <div class="flex justify-between text-xs font-extrabold text-amber-800">
-                                <span>Adjust Top Acute Angle</span>
-                                <span>${a}°</span>
-                            </div>
-                            <input type="range" min="15" max="75" value="${a}" oninput="updateP5TriTypeParam('rightA', parseInt(this.value))" class="w-full cursor-pointer"/>
-                            <p class="text-xs font-bold text-amber-900 bg-white/80 rounded-xl p-2.5 border border-amber-200">
-                                Other acute angle = 90° − ${a}° = <strong>${b}°</strong>
-                            </p>
-                        </div>
-                    `;
-                } else {
-                    const a = toolState.p5TriScalA;
-                    const b = toolState.p5TriScalB;
-                    const c = 180 - a - b;
-                    const x1 = 55, y1 = 192, x2 = 265, y2 = 192;
-                    const radA = (a * Math.PI) / 180;
-                    const radB = (b * Math.PI) / 180;
-                    const tBase = x2 - x1;
-                    const sinC = Math.sin((c * Math.PI) / 180);
-                    const sideAC = Math.min(185, (tBase * Math.sin(radB)) / Math.max(0.15, sinC));
-                    const x3 = Math.max(25, Math.min(295, x1 + sideAC * Math.cos(radA)));
-                    const y3 = Math.max(28, y1 - sideAC * Math.sin(radA));
-                    tName = "Scalene Triangle";
-                    tDesc = "All 3 sides have different lengths and all 3 angles are different. Adjust ∠a and ∠b to explore!";
-                    pts = `${x1},${y1} ${x2},${y2} ${x3.toFixed(1)},${y3.toFixed(1)}`;
-                    color = "rgba(244, 63, 94, 0.18)";
-                    stroke = "#e11d48";
-                    labels = [
-                        { x: x1 + 36, y: y1 - 12, t: `${a}°` },
-                        { x: x2 - 36, y: y2 - 12, t: `${b}°` },
-                        { x: x3, y: y3 - 10, t: `${c}°` }
-                    ];
-                    const allDiff = a !== b && b !== c && a !== c;
-                    controlsHtml = `
-                        <div class="space-y-2.5 pt-2">
-                            <div>
-                                <div class="flex justify-between text-xs font-extrabold text-rose-700"><span>Adjust ∠a</span><span>${a}°</span></div>
-                                <input type="range" min="20" max="${155 - b}" value="${a}" oninput="updateP5TriTypeParam('scalA', parseInt(this.value))" class="w-full cursor-pointer"/>
-                            </div>
-                            <div>
-                                <div class="flex justify-between text-xs font-extrabold text-rose-700"><span>Adjust ∠b</span><span>${b}°</span></div>
-                                <input type="range" min="20" max="${155 - a}" value="${b}" oninput="updateP5TriTypeParam('scalB', parseInt(this.value))" class="w-full cursor-pointer"/>
-                            </div>
-                            <p class="text-xs font-bold ${allDiff ? 'text-rose-900 border-rose-200' : 'text-amber-900 border-amber-300'} bg-white/80 rounded-xl p-2.5 border">
-                                ${allDiff ? `✓ All 3 angles are different: <strong>${a}° + ${b}° + ${c}° = 180°</strong>` : `⚠️ Two angles are equal (${a}°, ${b}°, ${c}°) — that makes it isosceles!`}
-                            </p>
-                        </div>
-                    `;
-                }
-
-                const typesList = [
-                    { id: "equilateral", name: "Equilateral Triangle" },
-                    { id: "isosceles", name: "Isosceles Triangle" },
-                    { id: "right", name: "Right-Angled Triangle" },
-                    { id: "scalene", name: "Scalene Triangle" }
-                ];
-
-                stage.innerHTML = `
-                    <div class="space-y-4">
-                        ${tabButtons}
-                        <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3">
-                            <div class="flex flex-wrap gap-2">
-                                ${typesList.map(k => `
-                                    <button type="button" onclick="setP5TriType('${k.id}')"
-                                        class="px-3.5 py-2 rounded-xl font-bold text-xs cursor-pointer transition ${
-                                            typeKey === k.id ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                                        }">${k.name}</button>
-                                `).join("")}
-                            </div>
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-                                <div class="flex justify-center bg-slate-50 rounded-2xl border border-slate-200 p-3">
-                                    <svg viewBox="32 10 256 202" class="w-full max-w-[600px] h-[260px] sm:h-[300px]">
-                                        <polygon points="${pts}" fill="${color}" stroke="${stroke}" stroke-width="3.5" stroke-linejoin="round"/>
-                                        ${labels.map(l => `<text x="${l.x}" y="${l.y}" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">${l.t}</text>`).join("")}
-                                    </svg>
-                                </div>
-                                <div class="p-5 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-3">
-                                    <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 block">Triangle Type</span>
-                                    <h3 class="text-2xl font-extrabold text-indigo-950">${tName}</h3>
-                                    <p class="text-sm sm:text-base font-semibold text-indigo-900">${tDesc}</p>
-                                    ${controlsHtml}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            } else if (tab === "sum") {
-                const a = toolState.p5TriSumA;
-                const b = toolState.p5TriSumB;
-                const c = 180 - a - b;
-                const x1 = 55, y1 = 190, x2 = 265, y2 = 190;
-                const radA = (a * Math.PI) / 180;
-                const radB = (b * Math.PI) / 180;
-                const tBase = x2 - x1;
-                const sinC = Math.sin((c * Math.PI) / 180);
-                const sideAC = Math.min(180, (tBase * Math.sin(radB)) / Math.max(0.15, sinC));
-                const x3 = Math.max(25, Math.min(295, x1 + sideAC * Math.cos(radA)));
-                const y3 = Math.max(25, y1 - sideAC * Math.sin(radA));
-
-                stage.innerHTML = `
-                    <div class="space-y-4">
-                        ${tabButtons}
-                        <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-                            <div class="flex flex-col items-center bg-slate-50 rounded-2xl border border-slate-200 p-3">
-                                <svg viewBox="32 10 256 202" class="w-full max-w-[600px] h-[260px] sm:h-[300px]">
-                                    <polygon points="${x1},${y1} ${x2},${y2} ${x3.toFixed(1)},${y3.toFixed(1)}" fill="rgba(79, 70, 229, 0.2)" stroke="#4f46e5" stroke-width="3.5" stroke-linejoin="round"/>
-                                    <text x="${x1 + 22}" y="${y1 - 12}" font-size="15" font-weight="800" fill="#312e81">∠a = ${a}°</text>
-                                    <text x="${x2 - 22}" y="${y2 - 12}" text-anchor="end" font-size="15" font-weight="800" fill="#065f46">∠b = ${b}°</text>
-                                    <text x="${x3.toFixed(1)}" y="${(y3 - 10).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="800" fill="#92400e">∠c = ${c}°</text>
-                                </svg>
-                            </div>
-                            <div class="space-y-4">
-                                <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
-                                    <span class="text-xs font-extrabold uppercase text-indigo-600 block">Property</span>
-                                    <p class="text-sm sm:text-base font-bold text-indigo-950 mt-1">The sum of angles in a triangle is always <strong>180°</strong>.</p>
-                                </div>
-                                <div class="space-y-3">
-                                    <div>
-                                        <div class="flex justify-between text-xs font-extrabold text-indigo-700 mb-1"><span>Adjust ∠a</span><span>${a}°</span></div>
-                                        <input type="range" min="20" max="${160 - b}" value="${a}" oninput="updateP5TriSum('a', parseInt(this.value))" class="w-full cursor-pointer"/>
-                                    </div>
-                                    <div>
-                                        <div class="flex justify-between text-xs font-extrabold text-emerald-700 mb-1"><span>Adjust ∠b</span><span>${b}°</span></div>
-                                        <input type="range" min="20" max="${160 - a}" value="${b}" oninput="updateP5TriSum('b', parseInt(this.value))" class="w-full cursor-pointer"/>
-                                    </div>
-                                </div>
-                                <div class="p-4 rounded-2xl bg-slate-900 text-white text-center font-extrabold text-lg">
-                                    ${a}° + ${b}° + ${c}° = 180°
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            } else if (tab === "find") {
-                const puzzles = [
-                    {
-                        q: "Find the unknown angle ∠x.",
-                        given: "Two angles are 65° and 48°",
-                        pts: "155,35 265,195 55,195",
-                        color: "rgba(79, 70, 229, 0.2)",
-                        stroke: "#4f46e5",
-                        labels: [{ x: 155, y: 74, t: "65°" }, { x: 96, y: 182, t: "48°" }, { x: 224, y: 182, t: "∠x" }],
-                        steps: "∠x = 180° − 65° − 48° = 67°"
-                    },
-                    {
-                        q: "ABC is an isosceles triangle (AB = AC). Find ∠y.",
-                        given: "Top angle = 50°",
-                        pts: "160,25 245,195 75,195",
-                        color: "rgba(16, 185, 129, 0.2)",
-                        stroke: "#059669",
-                        labels: [{ x: 160, y: 68, t: "50°" }, { x: 108, y: 182, t: "∠y" }, { x: 212, y: 182, t: "∠y" }],
-                        steps: "∠y = (180° − 50°) ÷ 2 = 130° ÷ 2 = 65°"
-                    },
-                    {
-                        q: "PQR is a right-angled triangle. Find ∠z.",
-                        given: "∠P = 90°, ∠R = 38°",
-                        pts: "70,35 70,195 255,195",
-                        color: "rgba(245, 158, 11, 0.2)",
-                        stroke: "#d97706",
-                        labels: [{ x: 96, y: 86, t: "∠z" }, { x: 96, y: 180, t: "90°" }, { x: 212, y: 182, t: "38°" }],
-                        steps: "∠z = 180° − 90° − 38° = 52°"
-                    }
-                ];
-                const p = puzzles[toolState.p5TriFindIdx % puzzles.length];
-                stage.innerHTML = `
-                    <div class="space-y-4">
-                        ${tabButtons}
-                        <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-                            <div class="flex justify-center bg-slate-50 rounded-2xl border border-slate-200 p-3">
-                                <svg viewBox="32 10 256 202" class="w-full max-w-[600px] h-[260px] sm:h-[300px]">
-                                    <polygon points="${p.pts}" fill="${p.color}" stroke="${p.stroke}" stroke-width="3.5" stroke-linejoin="round"/>
-                                    ${p.labels.map(l => `<text x="${l.x}" y="${l.y}" text-anchor="middle" font-size="16" font-weight="800" fill="${l.t.startsWith('∠') ? '#e11d48' : '#0f172a'}">${l.t}</text>`).join("")}
-                                </svg>
-                            </div>
-                            <div class="space-y-4">
-                                <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
-                                    <span class="text-xs font-extrabold uppercase text-indigo-600 block">Practice Question ${toolState.p5TriFindIdx + 1} / 3</span>
-                                    <p class="text-base font-extrabold text-indigo-950 mt-1">${p.q}</p>
-                                    <p class="text-xs font-semibold text-indigo-800 mt-1">Given: ${p.given}</p>
-                                </div>
-                                ${toolState.p5TriShowAns ? `
-                                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 font-extrabold text-emerald-950 text-sm sm:text-base">
-                                        ✓ ${p.steps}
-                                    </div>
-                                ` : ""}
-                                <div class="flex gap-2">
-                                    <button type="button" onclick="toggleP5TriAns()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer">
-                                        ${toolState.p5TriShowAns ? "Hide Answer" : "Show Answer"}
-                                    </button>
-                                    <button type="button" onclick="nextP5TriFind()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs cursor-pointer">
-                                        Next Question →
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            } else {
-                const base = toolState.p5TriDrawBase;
-                const ang = toolState.p5TriDrawAngle;
-                const side = toolState.p5TriDrawSide;
-                const scale = 22;
-                const x1 = 55, y1 = 190;
-                const x2 = x1 + base * scale;
-                const rad = (ang * Math.PI) / 180;
-                const x3 = x1 + side * scale * Math.cos(rad);
-                const y3 = y1 - side * scale * Math.sin(rad);
-
-                stage.innerHTML = `
-                    <div class="space-y-4">
-                        ${tabButtons}
-                        <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-                            <div class="flex justify-center bg-slate-50 rounded-2xl border border-slate-200 p-3">
-                                <svg viewBox="32 10 256 212" class="w-full max-w-[600px] h-[260px] sm:h-[300px]">
-                                    <polygon points="${x1},${y1} ${x2},${y1} ${x3.toFixed(1)},${y3.toFixed(1)}" fill="rgba(79, 70, 229, 0.22)" stroke="#4f46e5" stroke-width="3.5" stroke-linejoin="round"/>
-                                    <text x="${(x1 + x2) / 2}" y="${y1 + 22}" text-anchor="middle" font-size="15" font-weight="800" fill="#1e293b">Base = ${base} cm</text>
-                                    <text x="${x1 + 22}" y="${y1 - 10}" font-size="15" font-weight="800" fill="#e11d48">${ang}°</text>
-                                    <text x="${((x1 + x3) / 2 - 12).toFixed(1)}" y="${((y1 + y3) / 2).toFixed(1)}" text-anchor="end" font-size="15" font-weight="800" fill="#4f46e5">${side} cm</text>
-                                </svg>
-                            </div>
-                            <div class="space-y-4">
-                                <div>
-                                    <div class="flex justify-between text-xs font-extrabold text-slate-700 mb-1"><span>Base Length</span><span>${base} cm</span></div>
-                                    <input type="range" min="3" max="9" value="${base}" oninput="updateP5TriDraw('base', parseInt(this.value))" class="w-full cursor-pointer"/>
-                                </div>
-                                <div>
-                                    <div class="flex justify-between text-xs font-extrabold text-rose-700 mb-1"><span>Included Angle</span><span>${ang}°</span></div>
-                                    <input type="range" min="30" max="120" value="${ang}" oninput="updateP5TriDraw('angle', parseInt(this.value))" class="w-full cursor-pointer"/>
-                                </div>
-                                <div>
-                                    <div class="flex justify-between text-xs font-extrabold text-indigo-700 mb-1"><span>Side Length</span><span>${side} cm</span></div>
-                                    <input type="range" min="3" max="8" value="${side}" oninput="updateP5TriDraw('side', parseInt(this.value))" class="w-full cursor-pointer"/>
-                                </div>
-                                <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-950">
-                                    Tip: Use a ruler to draw the base, a protractor to mark the angle, and a ruler to measure the second side before joining the third side!
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }
         }
 
         // ==========================================
-        // 5F. PROPERTIES OF PARALLELOGRAM, RHOMBUS & TRAPEZIUM (P5)
+        // 5F. PROPERTIES OF QUADRILATERALS (P5)
         // ==========================================
-        function setP5QuadTab(tab) {
-            toolState.p5QuadTab = tab;
+        function setP5QuadType(q) {
+            toolState.p5QuadType = q;
             renderActiveManipulative();
         }
-        function nextP5QuadFind() {
-            toolState.p5QuadFindIdx = (toolState.p5QuadFindIdx + 1) % 3;
-            toolState.p5QuadShowAns = false;
-            renderActiveManipulative();
-        }
-        function toggleP5QuadAns() {
-            toolState.p5QuadShowAns = !toolState.p5QuadShowAns;
-            renderActiveManipulative();
-        }
-        function updateP5QuadDraw(field, val) {
-            if (field === "base") toolState.p5QuadDrawBase = val;
-            if (field === "side") toolState.p5QuadDrawSide = val;
-            if (field === "angle") toolState.p5QuadDrawAngle = val;
+        function setP5QuadAngle(val) {
+            toolState.p5QuadAngle = val;
             renderActiveManipulative();
         }
         function renderP5QuadTool(stage) {
-            const tab = toolState.p5QuadTab;
-            const tabButtons = `
+            const q = toolState.p5QuadType;
+            const a = toolState.p5QuadAngle;
+            const b = 180 - a;
+            const info = {
+                parallelogram: { name: "Parallelogram", props: "2 pairs of parallel sides; opposite sides & angles are equal; adjacent angles sum to 180°.", pts: "70,170 210,170 250,60 110,60" },
+                rhombus: { name: "Rhombus", props: "4 equal sides; 2 pairs of parallel sides; opposite angles are equal.", pts: "75,115 160,40 245,115 160,190" },
+                trapezium: { name: "Trapezium", props: "Only 1 pair of parallel sides; angles between parallel sides on the same leg sum to 180°.", pts: "55,170 255,170 210,60 100,60" }
+            }[q];
+
+            stage.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-wrap gap-2">
+                        ${[
+                            ["parallelogram", "Parallelogram"],
+                            ["rhombus", "Rhombus"],
+                            ["trapezium", "Trapezium"]
+                        ].map(([id, label]) => `
+                            <button type="button" onclick="setP5QuadType('${id}')" class="px-4 py-2 rounded-full font-bold text-xs cursor-pointer ${q === id ? 'bg-indigo-600 text-white' : 'bg-white border text-slate-700'}">${label}</button>
+                        `).join("")}
+                    </div>
+                    <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                        <div class="md:col-span-6 flex justify-center bg-slate-50 rounded-2xl border p-3">
+                            <svg viewBox="0 0 320 220" class="w-full max-w-[340px] h-[240px]">
+                                <polygon points="${info.pts}" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="4" stroke-linejoin="round"/>
+                                <text x="92" y="158" font-size="14" font-weight="800" fill="#0f172a">${a}°</text>
+                                <text x="122" y="84" font-size="14" font-weight="800" fill="#e11d48">${b}°</text>
+                            </svg>
+                        </div>
+                        <div class="md:col-span-6 space-y-4">
+                            <h3 class="text-xl font-extrabold text-slate-900">${info.name}</h3>
+                            <p class="text-sm text-slate-700 font-medium">${info.props}</p>
+                            <div>
+                                <div class="flex justify-between text-xs font-bold text-indigo-700 mb-1">
+                                    <span>Adjust Interior Angle</span>
+                                    <span>${a}°</span>
+                                </div>
+                                <input type="range" min="35" max="145" value="${a}" oninput="setP5QuadAngle(Number(this.value))" class="w-full">
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 font-bold text-sm text-indigo-950">
+                                Adjacent Angles Sum: ${a}° + ${b}° = 180°
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 5G. RATE (P5) — TABLE, LINE GRAPH & PRACTICE
+        // ==========================================
+        const P5_RATE_PRACTICES = [
+            {
+                id: "tank",
+                title: "Water filled in a tank over time",
+                xLabel: "Time (min)",
+                yLabel: "Volume (ℓ)",
+                maxX: 5,
+                maxY: 20,
+                stepY: 4,
+                ratePerUnit: 4,
+                unit: "ℓ",
+                timeUnit: "min",
+                question: "A tap fills a tank at a constant rate. Using the line graph, how many litres of water are filled <strong>per minute</strong>?",
+                answer: 4,
+                answerUnit: "ℓ/min",
+                working: [
+                    "At 5 min, the graph shows 20 ℓ of water.",
+                    "20 ℓ ÷ 5 = 4 ℓ",
+                    "So, 4 ℓ of water is filled per minute."
+                ]
+            },
+            {
+                id: "cycling",
+                title: "Distance cycled over time",
+                xLabel: "Time (h)",
+                yLabel: "Distance (km)",
+                maxX: 6,
+                maxY: 60,
+                stepY: 10,
+                ratePerUnit: 10,
+                unit: "km",
+                timeUnit: "h",
+                question: "Raju cycles at a steady speed. Using the line graph, what distance does he cycle in <strong>1 hour</strong>?",
+                answer: 10,
+                answerUnit: "km/h",
+                working: [
+                    "At 6 h, the graph shows 60 km.",
+                    "60 km ÷ 6 = 10 km",
+                    "So, Raju cycles 10 km per hour."
+                ]
+            },
+            {
+                id: "ribbons",
+                title: "Cost of ribbon by length",
+                xLabel: "Length (m)",
+                yLabel: "Cost ($)",
+                maxX: 5,
+                maxY: 15,
+                stepY: 3,
+                ratePerUnit: 3,
+                unit: "$",
+                timeUnit: "m",
+                question: "Ribbon is sold at a fixed rate. From the line graph, what is the cost of <strong>1 m</strong> of ribbon?",
+                answer: 3,
+                answerUnit: "$/m",
+                working: [
+                    "For 5 m, the graph shows $15.",
+                    "$15 ÷ 5 = $3",
+                    "So, the ribbon costs $3 per metre."
+                ]
+            }
+        ];
+
+        function setP5RateTab(tab) {
+            toolState.p5RateTab = tab;
+            renderActiveManipulative();
+        }
+        function setP5RateHour(h) {
+            toolState.p5RateHour = Math.max(0, Math.min(6, h));
+            renderActiveManipulative();
+        }
+        function setP5RatePracticeIdx(idx) {
+            toolState.p5RatePracticeIdx = idx;
+            toolState.p5RatePracticeInput = "";
+            toolState.p5RatePracticeStatus = null;
+            toolState.p5RateShowWorking = false;
+            renderActiveManipulative();
+        }
+        function updateP5RateInput(val) {
+            toolState.p5RatePracticeInput = val;
+        }
+        function checkP5RatePractice() {
+            const p = P5_RATE_PRACTICES[toolState.p5RatePracticeIdx];
+            const num = parseFloat(toolState.p5RatePracticeInput);
+            if (isNaN(num)) {
+                showToast("Please enter a number first!", "💡");
+                return;
+            }
+            if (Math.abs(num - p.answer) < 0.001) {
+                toolState.p5RatePracticeStatus = "correct";
+                toolState.p5RateShowWorking = true;
+                showToast(`Correct! The rate is ${p.answer} ${p.answerUnit}.`, "🎉");
+            } else {
+                toolState.p5RatePracticeStatus = "wrong";
+                showToast("Not quite yet. Read the y-value at x = 1 or divide total by time!", "💡");
+            }
+            renderActiveManipulative();
+        }
+        function toggleP5RateWorking() {
+            toolState.p5RateShowWorking = !toolState.p5RateShowWorking;
+            renderActiveManipulative();
+        }
+
+        function buildRateLineGraphSvg({ title, xLabel, yLabel, maxX, maxY, stepY, ratePerUnit, unit, timeUnit, activeX = null, lineColor = "#db2777" }) {
+            const W = 400, H = 260;
+            const padL = 62, padR = 24, padT = 32, padB = 46;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+            const sx = v => padL + (v / maxX) * plotW;
+            const sy = v => padT + plotH - (v / maxY) * plotH;
+
+            let gridLines = "";
+            for (let y = 0; y <= maxY; y += stepY) {
+                const py = sy(y);
+                gridLines += `<line x1="${padL}" y1="${py}" x2="${padL + plotW}" y2="${py}" stroke="#e2e8f0" stroke-width="1.2"/>`;
+                gridLines += `<text x="${padL - 8}" y="${py + 4}" text-anchor="end" font-size="11" font-weight="700" fill="#334155">${y}</text>`;
+            }
+            for (let x = 0; x <= maxX; x++) {
+                const px = sx(x);
+                gridLines += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${padT + plotH}" stroke="#e2e8f0" stroke-width="1.2"/>`;
+                if (x > 0) {
+                    gridLines += `<text x="${px}" y="${padT + plotH + 18}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${x}</text>`;
+                }
+            }
+
+            const markerSvg = activeX !== null ? (() => {
+                const ax = sx(activeX);
+                const ay = sy(activeX * ratePerUnit);
+                return `
+                    <line x1="${ax}" y1="${padT + plotH}" x2="${ax}" y2="${ay}" stroke="${lineColor}" stroke-width="1.6" stroke-dasharray="4 3"/>
+                    <line x1="${padL}" y1="${ay}" x2="${ax}" y2="${ay}" stroke="${lineColor}" stroke-width="1.6" stroke-dasharray="4 3"/>
+                    <circle cx="${ax}" cy="${ay}" r="5.5" fill="${lineColor}" stroke="#ffffff" stroke-width="2"/>
+                    <rect x="${Math.min(ax + 6, W - 92)}" y="${Math.max(ay - 26, 6)}" width="80" height="20" rx="6" fill="#0f172a"/>
+                    <text x="${Math.min(ax + 46, W - 52)}" y="${Math.max(ay - 12, 20)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">(${activeX} ${timeUnit}, ${activeX * ratePerUnit} ${unit})</text>
+                `;
+            })() : "";
+
+            return `
+                <svg viewBox="0 0 ${W} ${H}" class="w-full max-w-[460px] h-auto select-none">
+                    <text x="${padL + plotW / 2}" y="18" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">${title}</text>
+                    ${gridLines}
+                    <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#334155" stroke-width="2"/>
+                    <line x1="${padL}" y1="${padT + plotH}" x2="${padL + plotW}" y2="${padT + plotH}" stroke="#334155" stroke-width="2"/>
+                    <line x1="${sx(0)}" y1="${sy(0)}" x2="${sx(maxX)}" y2="${sy(maxX * ratePerUnit)}" stroke="${lineColor}" stroke-width="3" stroke-linecap="round"/>
+                    ${markerSvg}
+                    <text x="${padL + plotW / 2}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">${xLabel}</text>
+                    <text x="16" y="${padT + plotH / 2}" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a" transform="rotate(-90 16 ${padT + plotH / 2})">${yLabel}</text>
+                </svg>
+            `;
+        }
+
+        function renderRateTool(stage) {
+            const isSample = toolState.p5RateTab === "sample";
+            const tabBar = `
                 <div class="flex flex-wrap gap-2">
-                    ${[
-                        { id: "parallelogram", label: "Properties of Parallelogram" },
-                        { id: "rhombus", label: "Properties of Rhombus" },
-                        { id: "trapezium", label: "Properties of Trapezium" },
-                        { id: "find", label: "Finding Unknown Angles" },
-                        { id: "draw", label: "Drawing 4-sided Figures" }
-                    ].map(t => `
-                        <button type="button" onclick="setP5QuadTab('${t.id}')"
-                            class="px-4 py-2 rounded-full font-bold text-xs sm:text-sm cursor-pointer transition ${
-                                tab === t.id ? "bg-indigo-600 text-white shadow-xs" : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
-                            }">${t.label}</button>
-                    `).join("")}
+                    <button type="button" onclick="setP5RateTab('sample')"
+                        class="px-4 py-2 rounded-full font-bold text-xs sm:text-sm cursor-pointer transition ${
+                            isSample ? "bg-indigo-600 text-white shadow-xs" : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                        }">
+                        Sample: Dripping Tap
+                    </button>
+                    <button type="button" onclick="setP5RateTab('practice')"
+                        class="px-4 py-2 rounded-full font-bold text-xs sm:text-sm cursor-pointer transition ${
+                            !isSample ? "bg-indigo-600 text-white shadow-xs" : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                        }">
+                        Practice: Rate Charts
+                    </button>
                 </div>
             `;
 
-            if (tab === "parallelogram") {
+            if (isSample) {
+                const h = toolState.p5RateHour;
+                const vol = h * 2;
                 stage.innerHTML = `
-                    <div class="space-y-4">
-                        ${tabButtons}
-                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                            <div class="flex justify-center bg-slate-50 rounded-2xl border border-slate-200 p-4">
-                                <svg viewBox="0 0 360 240" class="w-full max-w-[620px] h-[360px] sm:h-[400px]">
-                                    <polygon points="105,60 295,60 255,180 65,180" fill="rgba(79, 70, 229, 0.2)" stroke="#4f46e5" stroke-width="3.5" stroke-linejoin="round"/>
-                                    <!-- Equal-side tick marks: top/bottom (1 tick), left/right (2 ticks) -->
-                                    <line x1="200" y1="53" x2="200" y2="67" stroke="#312e81" stroke-width="3" stroke-linecap="round"/>
-                                    <line x1="160" y1="173" x2="160" y2="187" stroke="#312e81" stroke-width="3" stroke-linecap="round"/>
-                                    <line x1="79" y1="114" x2="93" y2="119" stroke="#312e81" stroke-width="2.6" stroke-linecap="round"/>
-                                    <line x1="76" y1="122" x2="90" y2="127" stroke="#312e81" stroke-width="2.6" stroke-linecap="round"/>
-                                    <line x1="270" y1="114" x2="284" y2="119" stroke="#312e81" stroke-width="2.6" stroke-linecap="round"/>
-                                    <line x1="267" y1="122" x2="281" y2="127" stroke="#312e81" stroke-width="2.6" stroke-linecap="round"/>
-                                    <!-- Interior angles -->
-                                    <text x="128" y="85" font-size="16" font-weight="800" fill="#312e81">115°</text>
-                                    <text x="252" y="85" font-size="16" font-weight="800" fill="#065f46">65°</text>
-                                    <text x="98" y="167" font-size="16" font-weight="800" fill="#065f46">65°</text>
-                                    <text x="215" y="167" font-size="16" font-weight="800" fill="#312e81">115°</text>
-                                    <!-- Summary labels -->
-                                    <text x="180" y="20" text-anchor="middle" font-size="13" font-weight="800" fill="#312e81">Opposite sides are parallel</text>
-                                    <text x="180" y="230" text-anchor="middle" font-size="13" font-weight="800" fill="#312e81">Opposite sides are equal</text>
-                                </svg>
-                            </div>
-                            <div class="space-y-3">
-                                <div class="p-5 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2">
-                                    <span class="text-xs font-extrabold uppercase text-indigo-600 block">Key Properties</span>
-                                    <h3 class="text-2xl font-extrabold text-indigo-950">Parallelogram</h3>
-                                    <ul class="list-disc list-inside text-sm sm:text-base font-semibold text-indigo-900 space-y-1.5 pt-1">
-                                        <li>Opposite sides are <strong>parallel</strong> and <strong>equal</strong> in length.</li>
-                                        <li>Opposite angles are <strong>equal</strong> (115° = 115°, 65° = 65°).</li>
-                                        <li>Adjacent angles between parallel sides add up to <strong>180°</strong> (115° + 65° = 180°).</li>
-                                    </ul>
+                    <div class="space-y-3">
+                        ${tabBar}
+                        <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200 shadow-sm">
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                                <div class="lg:col-span-5 space-y-3">
+                                    <div class="text-sm sm:text-base text-slate-800 font-semibold leading-snug">
+                                        <strong>12 ℓ</strong> of water was collected from a dripping tap in <strong>6 hours</strong>.<br>
+                                        How much water was collected per hour?
+                                    </div>
+
+                                    <div class="flex items-center justify-start gap-2 overflow-x-auto py-0.5">
+                                        <div class="flex flex-col items-center">
+                                            <span class="px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 font-extrabold text-[11px]">÷ 6</span>
+                                            <span class="text-pink-500 font-extrabold text-base leading-none">↓</span>
+                                        </div>
+                                        <table class="border-collapse border-2 border-lime-500 rounded-xl overflow-hidden text-center text-sm font-bold text-slate-900 min-w-[200px]">
+                                            <tbody>
+                                                <tr class="border-b-2 border-lime-500">
+                                                    <td class="px-4 py-1.5 border-r-2 border-lime-500 bg-lime-50/50">12 ℓ</td>
+                                                    <td class="px-4 py-1.5 bg-lime-50/50">6 h</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="px-4 py-1.5 border-r-2 border-lime-500 text-indigo-700">2 ℓ</td>
+                                                    <td class="px-4 py-1.5">1 h</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        <div class="flex flex-col items-center">
+                                            <span class="px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 font-extrabold text-[11px]">÷ 6</span>
+                                            <span class="text-pink-500 font-extrabold text-base leading-none">↓</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="space-y-0.5 text-sm font-bold text-slate-900">
+                                        <p>12 ℓ ÷ 6 = 2 ℓ</p>
+                                        <p class="text-indigo-700 font-extrabold">2 ℓ of water was collected per hour.</p>
+                                    </div>
+
+                                    <div class="bg-lime-100 border-2 border-lime-400 rounded-2xl p-3 text-lime-950 font-bold text-xs sm:text-sm shadow-xs">
+                                        “For every <strong>1 hour</strong>, <strong>2 ℓ</strong> of water was collected.”
+                                    </div>
+                                    <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 text-xs text-indigo-950 font-medium">
+                                        Move the slider under the chart to check any hour: at <strong>${h} h</strong>, total volume is <strong>${vol} ℓ</strong>.
+                                    </div>
+                                </div>
+
+                                <div class="lg:col-span-7 flex flex-col items-center bg-slate-50 rounded-2xl border border-slate-200 p-3">
+                                    ${buildRateLineGraphSvg({
+                                        title: "Volume of water collected over time",
+                                        xLabel: "Time (h)",
+                                        yLabel: "Volume of water (ℓ)",
+                                        maxX: 6,
+                                        maxY: 12,
+                                        stepY: 2,
+                                        ratePerUnit: 2,
+                                        unit: "ℓ",
+                                        timeUnit: "h",
+                                        activeX: h,
+                                        lineColor: "#db2777"
+                                    })}
+                                    <div class="w-full max-w-[380px] mt-2 px-2">
+                                        <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                                            <span>Inspect Time (h)</span>
+                                            <span class="text-pink-600">${h} h → ${vol} ℓ</span>
+                                        </div>
+                                        <input type="range" min="0" max="6" step="1" value="${h}" oninput="setP5RateHour(Number(this.value))" class="w-full">
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 `;
-            } else if (tab === "rhombus") {
-                stage.innerHTML = `
-                    <div class="space-y-4">
-                        ${tabButtons}
-                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                            <div class="flex justify-center bg-slate-50 rounded-2xl border border-slate-200 p-4">
-                                <svg viewBox="0 0 360 240" class="w-full max-w-[620px] h-[360px] sm:h-[400px]">
-                                    <polygon points="180,35 280,120 180,205 80,120" fill="rgba(16, 185, 129, 0.2)" stroke="#059669" stroke-width="3.5" stroke-linejoin="round"/>
-                                    <!-- Equal-side tick marks on all 4 sides -->
-                                    <line x1="125" y1="71" x2="135" y2="83" stroke="#047857" stroke-width="3" stroke-linecap="round"/>
-                                    <line x1="235" y1="71" x2="225" y2="83" stroke="#047857" stroke-width="3" stroke-linecap="round"/>
-                                    <line x1="125" y1="169" x2="135" y2="157" stroke="#047857" stroke-width="3" stroke-linecap="round"/>
-                                    <line x1="235" y1="169" x2="225" y2="157" stroke="#047857" stroke-width="3" stroke-linecap="round"/>
-                                    <!-- Interior angles -->
-                                    <text x="180" y="74" text-anchor="middle" font-size="16" font-weight="800" fill="#065f46">100°</text>
-                                    <text x="180" y="182" text-anchor="middle" font-size="16" font-weight="800" fill="#065f46">100°</text>
-                                    <text x="120" y="125" text-anchor="middle" font-size="16" font-weight="800" fill="#312e81">80°</text>
-                                    <text x="240" y="125" text-anchor="middle" font-size="16" font-weight="800" fill="#312e81">80°</text>
-                                    <!-- Summary labels -->
-                                    <text x="180" y="20" text-anchor="middle" font-size="13" font-weight="800" fill="#065f46">Opposite sides are parallel</text>
-                                    <text x="180" y="230" text-anchor="middle" font-size="13" font-weight="800" fill="#065f46">All 4 sides are equal</text>
-                                </svg>
-                            </div>
-                            <div class="space-y-3">
-                                <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
-                                    <span class="text-xs font-extrabold uppercase text-emerald-700 block">Key Properties</span>
-                                    <h3 class="text-2xl font-extrabold text-emerald-950">Rhombus</h3>
-                                    <ul class="list-disc list-inside text-sm sm:text-base font-semibold text-emerald-900 space-y-1.5 pt-1">
-                                        <li><strong>All 4 sides are equal</strong> in length.</li>
-                                        <li>Opposite sides are <strong>parallel</strong>.</li>
-                                        <li>Opposite angles are <strong>equal</strong> (100° = 100°, 80° = 80°).</li>
-                                        <li>Adjacent angles between parallel sides add up to <strong>180°</strong>.</li>
-                                    </ul>
-                                </div>
-                            </div>
+                return;
+            }
+
+            const pIdx = toolState.p5RatePracticeIdx;
+            const p = P5_RATE_PRACTICES[pIdx];
+            const status = toolState.p5RatePracticeStatus;
+
+            stage.innerHTML = `
+                <div class="space-y-4">
+                    ${tabBar}
+                    <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-sm space-y-5">
+                        <div class="flex flex-wrap gap-2">
+                            ${P5_RATE_PRACTICES.map((item, i) => `
+                                <button type="button" onclick="setP5RatePracticeIdx(${i})"
+                                    class="px-3.5 py-2 rounded-xl font-bold text-xs cursor-pointer transition ${
+                                        pIdx === i ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                                    }">
+                                    Practice ${i + 1}
+                                </button>
+                            `).join("")}
                         </div>
-                    </div>
-                `;
-            } else if (tab === "trapezium") {
-                stage.innerHTML = `
-                    <div class="space-y-4">
-                        ${tabButtons}
-                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                            <div class="flex justify-center bg-slate-50 rounded-2xl border border-slate-200 p-4">
-                                <svg viewBox="0 0 320 220" class="w-full max-w-[620px] h-[360px] sm:h-[400px]">
-                                    <polygon points="95,55 225,55 275,175 45,175" fill="rgba(245, 158, 11, 0.2)" stroke="#d97706" stroke-width="3.5" stroke-linejoin="round"/>
-                                    <text x="115" y="80" font-size="16" font-weight="800" fill="#92400e">112°</text>
-                                    <text x="190" y="80" font-size="16" font-weight="800" fill="#92400e">112°</text>
-                                    <text x="76" y="162" font-size="16" font-weight="800" fill="#312e81">68°</text>
-                                    <text x="218" y="162" font-size="16" font-weight="800" fill="#312e81">68°</text>
-                                    <text x="160" y="42" text-anchor="middle" font-size="15" font-weight="800" fill="#d97706">▸ parallel</text>
-                                    <text x="160" y="198" text-anchor="middle" font-size="15" font-weight="800" fill="#d97706">▸ parallel</text>
-                                </svg>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                            <div class="lg:col-span-7 flex justify-center bg-slate-50 rounded-2xl border border-slate-200 p-3">
+                                ${buildRateLineGraphSvg({
+                                    title: p.title,
+                                    xLabel: p.xLabel,
+                                    yLabel: p.yLabel,
+                                    maxX: p.maxX,
+                                    maxY: p.maxY,
+                                    stepY: p.stepY,
+                                    ratePerUnit: p.ratePerUnit,
+                                    unit: p.unit,
+                                    timeUnit: p.timeUnit,
+                                    activeX: status === "correct" ? 1 : null,
+                                    lineColor: "#4f46e5"
+                                })}
                             </div>
-                            <div class="space-y-3">
-                                <div class="p-5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
-                                    <span class="text-xs font-extrabold uppercase text-amber-700 block">Key Properties</span>
-                                    <h3 class="text-2xl font-extrabold text-amber-950">Trapezium</h3>
-                                    <ul class="list-disc list-inside text-sm sm:text-base font-semibold text-amber-900 space-y-1.5 pt-1">
-                                        <li>Has <strong>exactly 1 pair of parallel sides</strong>.</li>
-                                        <li>Each pair of angles between the parallel sides adds up to <strong>180°</strong> (112° + 68° = 180°).</li>
-                                    </ul>
+                            <div class="lg:col-span-5 space-y-4">
+                                <div class="text-sm sm:text-base text-slate-800 font-semibold leading-relaxed">
+                                    ${p.question}
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            } else if (tab === "find") {
-                const puzzles = [
-                    {
-                        q: "ABCD is a parallelogram. Find ∠x.",
-                        given: "∠A = 70°",
-                        pts: "85,55 275,55 235,175 45,175",
-                        color: "rgba(79, 70, 229, 0.2)",
-                        stroke: "#4f46e5",
-                        labels: [{ x: 92, y: 162, t: "70°" }, { x: 205, y: 162, t: "∠x" }],
-                        steps: "Adjacent angles in a parallelogram add up to 180°. ∠x = 180° − 70° = 110°"
-                    },
-                    {
-                        q: "EFGH is a rhombus. Find ∠y.",
-                        given: "Top angle = 110°",
-                        pts: "150,25 250,110 150,195 50,110",
-                        color: "rgba(16, 185, 129, 0.2)",
-                        stroke: "#059669",
-                        labels: [{ x: 150, y: 64, t: "110°" }, { x: 92, y: 115, t: "∠y" }],
-                        steps: "Adjacent angles in a rhombus add up to 180°. ∠y = 180° − 110° = 70°"
-                    },
-                    {
-                        q: "PQRS is a trapezium (PQ // SR). Find ∠z.",
-                        given: "∠S = 62°",
-                        pts: "95,55 225,55 275,175 45,175",
-                        color: "rgba(245, 158, 11, 0.2)",
-                        stroke: "#d97706",
-                        labels: [{ x: 86, y: 162, t: "62°" }, { x: 120, y: 80, t: "∠z" }],
-                        steps: "Angles between parallel sides add up to 180°. ∠z = 180° − 62° = 118°"
-                    }
-                ];
-                const p = puzzles[toolState.p5QuadFindIdx % puzzles.length];
-                stage.innerHTML = `
-                    <div class="space-y-4">
-                        ${tabButtons}
-                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                            <div class="flex justify-center bg-slate-50 rounded-2xl border border-slate-200 p-4">
-                                <svg viewBox="0 0 320 220" class="w-full max-w-[620px] h-[360px] sm:h-[400px]">
-                                    <polygon points="${p.pts}" fill="${p.color}" stroke="${p.stroke}" stroke-width="3.5" stroke-linejoin="round"/>
-                                    ${p.labels.map(l => `<text x="${l.x}" y="${l.y}" text-anchor="middle" font-size="16" font-weight="800" fill="${l.t.startsWith('∠') ? '#e11d48' : '#0f172a'}">${l.t}</text>`).join("")}
-                                </svg>
-                            </div>
-                            <div class="space-y-4">
-                                <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
-                                    <span class="text-xs font-extrabold uppercase text-indigo-600 block">Practice Question ${toolState.p5QuadFindIdx + 1} / 3</span>
-                                    <p class="text-base font-extrabold text-indigo-950 mt-1">${p.q}</p>
-                                    <p class="text-xs font-semibold text-indigo-800 mt-1">Given: ${p.given}</p>
+                                <div class="flex items-center gap-2">
+                                    <input id="p5-rate-input" type="number" step="any" value="${toolState.p5RatePracticeInput}"
+                                        oninput="updateP5RateInput(this.value)"
+                                        placeholder="Enter answer"
+                                        class="w-32 px-3.5 py-2.5 rounded-xl border-2 ${status === 'correct' ? 'border-emerald-500 bg-emerald-50' : status === 'wrong' ? 'border-rose-400 bg-rose-50' : 'border-slate-200'} font-extrabold text-base text-slate-900 focus:outline-none focus:border-indigo-500">
+                                    <span class="font-extrabold text-slate-700 text-sm">${p.answerUnit}</span>
                                 </div>
-                                ${toolState.p5QuadShowAns ? `
-                                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 font-extrabold text-emerald-950 text-sm sm:text-base">
-                                        ✓ ${p.steps}
+                                <div class="flex flex-wrap gap-2">
+                                    <button type="button" onclick="checkP5RatePractice()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm cursor-pointer">Check Answer</button>
+                                    <button type="button" onclick="toggleP5RateWorking()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm cursor-pointer">
+                                        ${toolState.p5RateShowWorking ? "Hide Working" : "Show Working"}
+                                    </button>
+                                </div>
+                                ${status === "correct" ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold text-xs sm:text-sm">✓ Correct! The rate is ${p.answer} ${p.answerUnit}.</div>` : ""}
+                                ${status === "wrong" ? `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-bold text-xs sm:text-sm">Try again! Look at the point where the x-axis is 1, or divide the total by the number of units.</div>` : ""}
+                                ${toolState.p5RateShowWorking ? `
+                                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs sm:text-sm font-bold text-indigo-950 space-y-1">
+                                        ${p.working.map(line => `<p>${line}</p>`).join("")}
                                     </div>
                                 ` : ""}
-                                <div class="flex gap-2">
-                                    <button type="button" onclick="toggleP5QuadAns()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer">
-                                        ${toolState.p5QuadShowAns ? "Hide Answer" : "Show Answer"}
-                                    </button>
-                                    <button type="button" onclick="nextP5QuadFind()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs cursor-pointer">
-                                        Next Question →
-                                    </button>
-                                </div>
                             </div>
                         </div>
                     </div>
-                `;
-            } else {
-                const base = toolState.p5QuadDrawBase;
-                const side = toolState.p5QuadDrawSide;
-                const ang = toolState.p5QuadDrawAngle;
-                const scale = 20;
-                const x1 = 55, y1 = 185;
-                const x2 = x1 + base * scale;
-                const rad = (ang * Math.PI) / 180;
-                const x4 = x1 + side * scale * Math.cos(rad);
-                const y4 = y1 - side * scale * Math.sin(rad);
-                const x3 = x4 + base * scale;
-                const y3 = y4;
-
-                stage.innerHTML = `
-                    <div class="space-y-4">
-                        ${tabButtons}
-                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                            <div class="flex justify-center bg-slate-50 rounded-2xl border border-slate-200 p-4">
-                                <svg viewBox="0 0 320 225" class="w-full max-w-[620px] h-[360px] sm:h-[400px]">
-                                    <polygon points="${x1},${y1} ${x2},${y1} ${x3.toFixed(1)},${y3.toFixed(1)} ${x4.toFixed(1)},${y4.toFixed(1)}" fill="rgba(79, 70, 229, 0.22)" stroke="#4f46e5" stroke-width="3.5" stroke-linejoin="round"/>
-                                    <text x="${(x1 + x2) / 2}" y="${y1 + 22}" text-anchor="middle" font-size="15" font-weight="800" fill="#1e293b">Base = ${base} cm</text>
-                                    <text x="${x1 + 22}" y="${y1 - 10}" font-size="15" font-weight="800" fill="#e11d48">${ang}°</text>
-                                    <text x="${((x1 + x4) / 2 - 12).toFixed(1)}" y="${((y1 + y4) / 2).toFixed(1)}" text-anchor="end" font-size="15" font-weight="800" fill="#4f46e5">${side} cm</text>
-                                </svg>
-                            </div>
-                            <div class="space-y-4">
-                                <div>
-                                    <div class="flex justify-between text-xs font-extrabold text-slate-700 mb-1"><span>Base Length</span><span>${base} cm</span></div>
-                                    <input type="range" min="4" max="9" value="${base}" oninput="updateP5QuadDraw('base', parseInt(this.value))" class="w-full cursor-pointer"/>
-                                </div>
-                                <div>
-                                    <div class="flex justify-between text-xs font-extrabold text-indigo-700 mb-1"><span>Slant Side Length</span><span>${side} cm</span></div>
-                                    <input type="range" min="3" max="6" value="${side}" oninput="updateP5QuadDraw('side', parseInt(this.value))" class="w-full cursor-pointer"/>
-                                </div>
-                                <div>
-                                    <div class="flex justify-between text-xs font-extrabold text-rose-700 mb-1"><span>Angle</span><span>${ang}°</span></div>
-                                    <input type="range" min="35" max="125" value="${ang}" oninput="updateP5QuadDraw('angle', parseInt(this.value))" class="w-full cursor-pointer"/>
-                                </div>
-                                <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-950">
-                                    Tip: Use a ruler, protractor, and set square to draw parallel opposite sides of equal length!
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }
+                </div>
+            `;
         }
 
         // ==========================================
