@@ -387,7 +387,8 @@
             volL: 3,
             volB: 2,
             volH: 2,
-            volView: "3d",
+            volView: "all",
+            volSolid: "cuboid",
             p5AngleTab: "straight",
             p5AngleVal: 115,
             p5TriPropType: "equilateral",
@@ -581,7 +582,8 @@
                     toolState.volL = 3;
                     toolState.volB = 2;
                     toolState.volH = 2;
-                    toolState.volView = "3d";
+                    toolState.volView = "all";
+                    toolState.volSolid = "cuboid";
                     break;
                 case "p5-angles":
                     toolState.p5AngleTab = "straight";
@@ -1420,7 +1422,6 @@
         function renderPercentageTool(stage) {
             const p = toolState.pctShaded;
             const dec = (p / 100).toFixed(2);
-            const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
             const g = gcd(p, 100);
             const fNum = p === 0 ? 0 : p / g;
             const fDen = p === 0 ? 1 : 100 / g;
@@ -1586,60 +1587,6 @@
             toolState.p5TriDissectSolved = true;
             toolState.p5TriDissectState = 1;
             showToast(`Formed rectangle ${DISSECT_TARGETS[toolState.p5TriDissectIdx].name} (${DISSECT_TARGETS[toolState.p5TriDissectIdx].area} cm²)`, "✨");
-            renderActiveManipulative();
-        }
-        function toggleDissectCell(c, r) {
-            const key = `${c},${r}`;
-            const sel = toolState.p5TriDissectSelected || [];
-            const idx = sel.indexOf(key);
-            if (idx === -1) sel.push(key);
-            else sel.splice(idx, 1);
-            toolState.p5TriDissectSelected = sel;
-            toolState.p5TriDissectSolved = isDissectTargetMatched();
-            if (toolState.p5TriDissectSolved) {
-                toolState.p5TriDissectState = 1;
-                showToast("Spot on! You formed the exact rectangle!", "🎉");
-            }
-            renderActiveManipulative();
-        }
-        function isDissectTargetMatched() {
-            const t = DISSECT_TARGETS[toolState.p5TriDissectIdx];
-            const sel = toolState.p5TriDissectSelected || [];
-            if (sel.length !== t.area) return false;
-            return sel.every(k => {
-                const [c, r] = k.split(",").map(Number);
-                return t.check(c, r);
-            });
-        }
-        function clearDissectGrid() {
-            toolState.p5TriDissectSelected = [];
-            toolState.p5TriDissectSolved = false;
-            renderActiveManipulative();
-        }
-        function checkDissectGrid() {
-            const t = DISSECT_TARGETS[toolState.p5TriDissectIdx];
-            if (isDissectTargetMatched()) {
-                toolState.p5TriDissectSolved = true;
-                toolState.p5TriDissectState = 1;
-                showToast(`Correct! Rectangle ${t.name} has area ${t.area} cm²`, "✅");
-            } else {
-                const count = (toolState.p5TriDissectSelected || []).length;
-                showToast(`Not quite yet (${count} cm² selected). Try forming rectangle ${t.name}!`, "💡");
-            }
-            renderActiveManipulative();
-        }
-        function revealDissectGrid() {
-            const t = DISSECT_TARGETS[toolState.p5TriDissectIdx];
-            const cells = [];
-            for (let c = 0; c < t.cols; c++) {
-                for (let r = 0; r < t.rows; r++) {
-                    if (t.check(c, r)) cells.push(`${c},${r}`);
-                }
-            }
-            toolState.p5TriDissectSelected = cells;
-            toolState.p5TriDissectSolved = true;
-            toolState.p5TriDissectState = 1;
-            showToast(`Highlighted rectangle ${t.name} (${t.area} cm²)`, "✨");
             renderActiveManipulative();
         }
         function updateTriangleArea(field, val) {
@@ -1993,76 +1940,232 @@
         }
 
         // ==========================================
-        // 5C. UNIT CUBES & CUBOID VOLUME (P5) — DOT GRID & VIEWS
+        // 5C. UNIT CUBES & CUBOID VOLUME (P5) — UPDATED
         // ==========================================
-        function updateVolDim(dim, val) {
-            const clamped = Math.max(1, Math.min(4, val));
-            if (dim === "L") toolState.volL = clamped;
-            if (dim === "B") toolState.volB = clamped;
-            if (dim === "H") toolState.volH = clamped;
+        function updateCuboidDim(dim, delta) {
+            if (dim === "L") toolState.volL = Math.max(1, Math.min(5, toolState.volL + delta));
+            if (dim === "B") toolState.volB = Math.max(1, Math.min(5, toolState.volB + delta));
+            if (dim === "H") toolState.volH = Math.max(1, Math.min(4, toolState.volH + delta));
             renderActiveManipulative();
         }
-        function renderMiniGrid(cols, rows, fillCheck, colorClass) {
-            let cells = "";
-            for (let r = 0; r < rows; r++) {
-                for (let c = 0; c < cols; c++) {
-                    const active = fillCheck(c, r);
-                    cells += `<div class="w-7 h-7 rounded-[4px] border ${active ? colorClass : 'bg-white border-sky-200'}"></div>`;
+
+        function setVolView(view) {
+            toolState.volView = view;
+            renderActiveManipulative();
+        }
+
+        function setVolSolid(solid) {
+            toolState.volSolid = solid;
+            renderActiveManipulative();
+        }
+
+        function getVolSolidCubes() {
+            const solid = toolState.volSolid;
+            const cubes = [];
+            if (solid === "cuboid") {
+                for (let y = 0; y < toolState.volH; y++) {
+                    for (let z = 0; z < toolState.volB; z++) {
+                        for (let x = 0; x < toolState.volL; x++) {
+                            cubes.push([x, y, z]);
+                        }
+                    }
+                }
+            } else if (solid === "lshape") {
+                for (let x = 0; x < 3; x++) {
+                    for (let z = 0; z < 2; z++) {
+                        cubes.push([x, 0, z]);
+                    }
+                }
+                for (let z = 0; z < 2; z++) {
+                    cubes.push([0, 1, z]);
+                }
+            } else if (solid === "tower") {
+                for (let x = 0; x < 3; x++) {
+                    for (let z = 0; z < 3; z++) {
+                        if (x === 0 || z === 0) cubes.push([x, 0, z]);
+                    }
+                }
+                cubes.push([0, 1, 0], [0, 2, 0]);
+                cubes.push([1, 1, 0], [0, 1, 1]);
+            } else if (solid === "bridge") {
+                for (let x = 0; x < 3; x++) {
+                    for (let z = 0; z < 2; z++) {
+                        if (x === 0 || x === 2) cubes.push([x, 0, z]);
+                        cubes.push([x, 1, z]);
+                    }
                 }
             }
-            return `<div class="grid gap-1" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">${cells}</div>`;
+            return cubes;
         }
+
+        function renderSquareGridView(label, cells, maxCols, maxRows, fillCls, borderCls) {
+            const cellSet = new Set(cells.map(c => `${c[0]},${c[1]}`));
+            return `
+                <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 flex flex-col items-center min-w-0 overflow-hidden">
+                    <span class="text-xs font-extrabold text-slate-800 mb-2 text-center">${label}</span>
+                    <div class="grid gap-1 p-1.5 bg-white rounded-xl border border-sky-200 w-full max-w-[160px]" style="grid-template-columns: repeat(${maxCols}, minmax(0, 1fr));">
+                        ${Array.from({ length: maxRows }).map((_, rIdx) => {
+                            const row = maxRows - 1 - rIdx;
+                            return Array.from({ length: maxCols }).map((_, col) => {
+                                const on = cellSet.has(`${col},${row}`);
+                                return `<div class="aspect-square w-full rounded-xs border ${on ? `${fillCls} ${borderCls} border-2` : 'bg-sky-50/70 border-sky-200'}"></div>`;
+                            }).join("");
+                        }).join("")}
+                    </div>
+                </div>
+            `;
+        }
+
         function renderVolumeCuboidTool(stage) {
-            const L = toolState.volL, B = toolState.volB, H = toolState.volH;
-            const vol = L * B * H;
-            const maxG = 4;
-            const topGrid = renderMiniGrid(maxG, maxG, (c, r) => c < L && r >= maxG - B, "bg-amber-400 border-amber-600");
-            const frontGrid = renderMiniGrid(maxG, maxG, (c, r) => c < L && r >= maxG - H, "bg-sky-400 border-sky-600");
-            const sideGrid = renderMiniGrid(maxG, maxG, (c, r) => c < B && r >= maxG - H, "bg-rose-400 border-rose-600");
+            const solid = toolState.volSolid;
+            const view = toolState.volView;
+            const cubeList = getVolSolidCubes();
+            const vol = cubeList.length;
+
+            // Isometric dot-grid basis vectors (every cube vertex snaps exactly to a dot)
+            const dx = 22, dy = 12, s = 24;
+            const ox = 190, oy = 185;
+
+            // Compute exact bounding box of the solid so it's never cut off
+            let minPx = Infinity, maxPx = -Infinity, minPy = Infinity, maxPy = -Infinity;
+            cubeList.forEach(([x, y, z]) => {
+                const px = ox + (x - z) * dx;
+                const py = oy + (x + z) * dy - y * s;
+                minPx = Math.min(minPx, px - dx);
+                maxPx = Math.max(maxPx, px + dx);
+                minPy = Math.min(minPy, py - s);
+                maxPy = Math.max(maxPy, py + 2 * dy);
+            });
+            const vbX = Math.min(minPx - 36, ox - 110);
+            const vbW = Math.max((maxPx + 36) - vbX, 260);
+            const vbY = minPy - 38;
+            const vbH = (maxPy + 34) - vbY;
+            const vbCenterX = vbX + vbW / 2;
+
+            // Dot lattice covering the dynamic viewBox cleanly
+            const dots = [];
+            for (let gx = -10; gx <= 10; gx++) {
+                for (let gy = -12; gy <= 12; gy++) {
+                    const px = ox + gx * dx;
+                    const py = oy + gy * dy;
+                    if (px >= vbX + 10 && px <= vbX + vbW - 10 && py >= vbY + 26 && py <= vbY + vbH - 22) {
+                        dots.push(`<circle cx="${px}" cy="${py}" r="2" fill="#94a3b8"/>`);
+                    }
+                }
+            }
+
+            // Sort cubes back-to-front (painter's algorithm)
+            const sortedCubes = [...cubeList].sort((a, b) => (a[0] + a[2] + a[1]) - (b[0] + b[2] + b[1]));
+            const cubeSvgs = sortedCubes.map(([x, y, z]) => {
+                const px = ox + (x - z) * dx;
+                const py = oy + (x + z) * dy - y * s;
+                return `
+                    <g>
+                        <!-- Top View: Amber -->
+                        <polygon points="${px},${py - s} ${px + dx},${py - s + dy} ${px},${py - s + 2 * dy} ${px - dx},${py - s + dy}" fill="#fcd34d" stroke="#b45309" stroke-width="1.4" stroke-linejoin="round"/>
+                        <!-- Front View: Sky Blue -->
+                        <polygon points="${px - dx},${py - s + dy} ${px},${py - s + 2 * dy} ${px},${py + 2 * dy} ${px - dx},${py + dy}" fill="#38bdf8" stroke="#0369a1" stroke-width="1.4" stroke-linejoin="round"/>
+                        <!-- Side View: Coral Rose -->
+                        <polygon points="${px},${py - s + 2 * dy} ${px + dx},${py - s + dy} ${px + dx},${py + dy} ${px},${py + 2 * dy}" fill="#fb7185" stroke="#be123c" stroke-width="1.4" stroke-linejoin="round"/>
+                    </g>
+                `;
+            }).join("");
+
+            // Orthogonal projections aligned from the bottom left (0, 0)
+            const maxX = Math.max(4, ...cubeList.map(c => c[0] + 1));
+            const maxY = Math.max(4, ...cubeList.map(c => c[1] + 1));
+            const maxZ = Math.max(4, ...cubeList.map(c => c[2] + 1));
+
+            // Top View (Amber): anchored from bottom left
+            const topCells = solid === "tower"
+                ? cubeList.map(([x, , z]) => [x, 2 - z])
+                : cubeList.map(([x, , z]) => [x, z]);
+            // Front View (Blue, looking ↗): anchored from bottom left
+            const frontCells = cubeList.map(([x, y]) => [x, y]);
+            // Side View (Rose, looking ↖): anchored from bottom left
+            const sideCells = solid === "tower"
+                ? cubeList.map(([, y, z]) => [2 - z, y])
+                : cubeList.map(([, y, z]) => [z, y]);
+
+            const solidsMeta = {
+                cuboid: "Custom Cuboid",
+                lshape: "L-Shape Step",
+                tower: "Corner Tower",
+                bridge: "Bridge Arch"
+            };
 
             stage.innerHTML = `
-                <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-5">
-                    <div class="flex flex-wrap justify-center gap-3">
-                        <div class="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-2xl border">
-                            <span class="text-xs font-bold">Length:</span>
-                            <button type="button" onclick="updateVolDim('L', ${L - 1})" class="w-7 h-7 rounded-lg bg-white border font-bold cursor-pointer">−</button>
-                            <span class="font-extrabold text-sm">${L} cm</span>
-                            <button type="button" onclick="updateVolDim('L', ${L + 1})" class="w-7 h-7 rounded-lg bg-white border font-bold cursor-pointer">+</button>
+                <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                    <!-- Solid selector & View selector -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap gap-1.5">
+                            ${Object.keys(solidsMeta).map(k => `
+                                <button type="button" onclick="setVolSolid('${k}')"
+                                    class="px-3.5 py-1.5 rounded-xl font-bold text-xs cursor-pointer transition ${
+                                        solid === k ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                                    }">${solidsMeta[k]}</button>
+                            `).join("")}
                         </div>
-                        <div class="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-2xl border">
-                            <span class="text-xs font-bold">Breadth:</span>
-                            <button type="button" onclick="updateVolDim('B', ${B - 1})" class="w-7 h-7 rounded-lg bg-white border font-bold cursor-pointer">−</button>
-                            <span class="font-extrabold text-sm">${B} cm</span>
-                            <button type="button" onclick="updateVolDim('B', ${B + 1})" class="w-7 h-7 rounded-lg bg-white border font-bold cursor-pointer">+</button>
-                        </div>
-                        <div class="flex items-center gap-2 bg-slate-50 px-3.5 py-2 rounded-2xl border">
-                            <span class="text-xs font-bold">Height:</span>
-                            <button type="button" onclick="updateVolDim('H', ${H - 1})" class="w-7 h-7 rounded-lg bg-white border font-bold cursor-pointer">−</button>
-                            <span class="font-extrabold text-sm">${H} cm</span>
-                            <button type="button" onclick="updateVolDim('H', ${H + 1})" class="w-7 h-7 rounded-lg bg-white border font-bold cursor-pointer">+</button>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 flex flex-col items-center gap-2">
-                            <div class="text-xs font-extrabold text-slate-800">Top View (L × B)</div>
-                            ${topGrid}
-                            <div class="text-xs font-bold text-amber-700">${L} × ${B} = ${L * B} unit squares</div>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 flex flex-col items-center gap-2">
-                            <div class="text-xs font-extrabold text-slate-800">Front View (L × H)</div>
-                            ${frontGrid}
-                            <div class="text-xs font-bold text-sky-700">${L} × ${H} = ${L * H} unit squares</div>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 flex flex-col items-center gap-2">
-                            <div class="text-xs font-extrabold text-slate-800">Side View (B × H)</div>
-                            ${sideGrid}
-                            <div class="text-xs font-bold text-rose-700">${B} × ${H} = ${B * H} unit squares</div>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${[
+                                { id: "all", label: "All Views + Dot Grid" },
+                                { id: "3d", label: "3D Dot Grid" },
+                                { id: "top", label: "Top" },
+                                { id: "front", label: "Front" },
+                                { id: "side", label: "Side" }
+                            ].map(v => `
+                                <button type="button" onclick="setVolView('${v.id}')"
+                                    class="px-3 py-1.5 rounded-xl font-bold text-xs cursor-pointer transition ${
+                                        view === v.id ? "bg-slate-900 text-white" : "bg-white border border-slate-200 text-slate-700"
+                                    }">${v.label}</button>
+                            `).join("")}
                         </div>
                     </div>
 
-                    <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-center font-extrabold text-indigo-950 text-base sm:text-lg">
-                        Volume = Length × Breadth × Height = ${L} × ${B} × ${H} = ${vol} cm³
+                    ${solid === "cuboid" ? `
+                        <div class="flex flex-wrap justify-center gap-3">
+                            ${[
+                                { key: "L", label: "Length", val: toolState.volL },
+                                { key: "B", label: "Breadth", val: toolState.volB },
+                                { key: "H", label: "Height", val: toolState.volH }
+                            ].map(d => `
+                                <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-2xl border">
+                                    <span class="text-xs font-bold">${d.label}:</span>
+                                    <button type="button" onclick="updateCuboidDim('${d.key}', -1)" class="w-7 h-7 rounded-lg bg-white border font-bold cursor-pointer">−</button>
+                                    <span class="font-extrabold text-sm">${d.val} cm</span>
+                                    <button type="button" onclick="updateCuboidDim('${d.key}', 1)" class="w-7 h-7 rounded-lg bg-white border font-bold cursor-pointer">+</button>
+                                </div>
+                            `).join("")}
+                        </div>
+                    ` : ""}
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                        ${view === "all" || view === "3d" ? `
+                            <div class="${view === '3d' ? 'lg:col-span-12' : 'lg:col-span-5'} flex justify-center bg-amber-50/70 rounded-2xl border border-amber-200 p-3">
+                                <svg viewBox="${vbX.toFixed(1)} ${vbY.toFixed(1)} ${vbW.toFixed(1)} ${vbH.toFixed(1)}" class="w-full ${view === '3d' ? 'max-w-[780px] h-[460px] sm:h-[520px]' : 'max-w-[520px] h-72 sm:h-80'}">
+                                    ${dots.join("")}
+                                    ${cubeSvgs}
+                                    <text x="${vbCenterX.toFixed(1)}" y="${(vbY + 18).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#b45309">▼ Top View (Amber)</text>
+                                    <text x="${(vbX + 58).toFixed(1)}" y="${(vbY + vbH - 8).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#0369a1">↗ Front View (Blue)</text>
+                                    <text x="${(vbX + vbW - 58).toFixed(1)}" y="${(vbY + vbH - 8).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#be123c">↖ Side View (Rose)</text>
+                                </svg>
+                            </div>
+                        ` : ""}
+
+                        ${view !== "3d" ? `
+                            <div class="${view === 'all' ? 'lg:col-span-7' : 'lg:col-span-12'} grid ${view === 'all' ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 max-w-xs mx-auto'} gap-3">
+                                ${view === "all" || view === "top" ? renderSquareGridView("Top View", topCells, maxX, maxZ, "bg-amber-300", "border-amber-700") : ""}
+                                ${view === "all" || view === "front" ? renderSquareGridView("Front View", frontCells, maxX, maxY, "bg-sky-400", "border-sky-800") : ""}
+                                ${view === "all" || view === "side" ? renderSquareGridView("Side View", sideCells, maxZ, maxY, "bg-rose-400", "border-rose-800") : ""}
+                            </div>
+                        ` : ""}
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 text-center font-extrabold text-indigo-950 text-sm sm:text-base">
+                        ${solid === "cuboid"
+                            ? `Volume = ${toolState.volL} cm × ${toolState.volB} cm × ${toolState.volH} cm = ${vol} cm³`
+                            : `${solidsMeta[solid]} Volume = ${vol} unit cubes (${vol} cm³)`
+                        }
                     </div>
                 </div>
             `;
