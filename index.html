@@ -393,6 +393,9 @@
             p5AngleVal: 115,
             p5TriPropType: "equilateral",
             p5TriIsoTop: 68,
+            p5TriRightA: 50,
+            p5TriScalA: 75,
+            p5TriScalB: 65,
             p5QuadType: "parallelogram",
             p5QuadAngle: 65,
 
@@ -2237,16 +2240,122 @@
             toolState.p5TriIsoTop = val;
             renderActiveManipulative();
         }
+        function setP5TriRightA(val) {
+            toolState.p5TriRightA = val;
+            renderActiveManipulative();
+        }
+        function setP5TriScalA(val) {
+            toolState.p5TriScalA = val;
+            const maxB = Math.max(20, 150 - val);
+            if (toolState.p5TriScalB > maxB) toolState.p5TriScalB = maxB;
+            renderActiveManipulative();
+        }
+        function setP5TriScalB(val) {
+            const maxB = Math.max(20, 150 - toolState.p5TriScalA);
+            toolState.p5TriScalB = Math.min(val, maxB);
+            renderActiveManipulative();
+        }
         function renderP5TrianglesTool(stage) {
             const t = toolState.p5TriPropType;
             const isoTop = toolState.p5TriIsoTop;
             const isoBase = Math.round(((180 - isoTop) / 2) * 10) / 10;
+
+            const rightA = toolState.p5TriRightA;
+            const rightB = 90 - rightA;
+
+            const scalA = toolState.p5TriScalA;
+            const scalB = toolState.p5TriScalB;
+            const scalC = 180 - scalA - scalB;
+
+            // Compute dynamic SVG triangle vertices so shapes visually match the angles
+            let points = "65,185 255,185 160,35";
+            let lbl1 = [160, 68], lbl2 = [90, 176], lbl3 = [225, 176];
+            if (t === "equilateral") {
+                points = "72,185 248,185 160,33";
+                lbl1 = [160, 66]; lbl2 = [96, 176]; lbl3 = [224, 176];
+            } else if (t === "isosceles") {
+                const rad = (isoBase * Math.PI) / 180;
+                const halfBase = 92;
+                const h = Math.min(148, Math.max(28, halfBase * Math.tan(rad)));
+                const yTop = 185 - h;
+                points = `${(160 - halfBase).toFixed(1)},185 ${(160 + halfBase).toFixed(1)},185 160,${yTop.toFixed(1)}`;
+                lbl1 = [160, Math.min(172, yTop + 26)];
+                lbl2 = [160 - halfBase + 26, 176];
+                lbl3 = [160 + halfBase - 26, 176];
+            } else if (t === "right") {
+                const rad = (rightB * Math.PI) / 180;
+                const base = 155;
+                const h = Math.min(148, Math.max(32, base * Math.tan(rad)));
+                const yTop = 185 - h;
+                points = `75,185 ${75 + base},185 75,${yTop.toFixed(1)}`;
+                lbl1 = [89, Math.min(168, yTop + 28)];
+                lbl2 = [96, 176];
+                lbl3 = [75 + base - 26, 176];
+            } else if (t === "scalene") {
+                const radB = (scalB * Math.PI) / 180;
+                const radC = (scalC * Math.PI) / 180;
+                const b = 175;
+                const hRaw = (b * Math.sin(radB) * Math.sin(radC)) / Math.sin(radB + radC);
+                const xRaw = hRaw / Math.tan(radB);
+                const scale = hRaw > 142 ? 142 / hRaw : 1;
+                const bx = 160 - (b * scale) / 2;
+                const cx = 160 + (b * scale) / 2;
+                const ax = bx + xRaw * scale;
+                const ay = 185 - hRaw * scale;
+                points = `${bx.toFixed(1)},185 ${cx.toFixed(1)},185 ${ax.toFixed(1)},${ay.toFixed(1)}`;
+                lbl1 = [Math.max(58, Math.min(262, ax)), Math.min(166, ay + 24)];
+                lbl2 = [bx + 24, 176];
+                lbl3 = [cx - 24, 176];
+            }
+
             const info = {
                 equilateral: { name: "Equilateral Triangle", desc: "All 3 sides are equal and all 3 angles are always fixed at 60°.", angles: [60, 60, 60], color: "#4f46e5", fill: "rgba(79,70,229,0.16)" },
                 isosceles: { name: "Isosceles Triangle", desc: "Has 2 equal sides and 2 equal base angles opposite those sides.", angles: [isoTop, isoBase, isoBase], color: "#059669", fill: "rgba(5,150,105,0.16)" },
-                right: { name: "Right-Angled Triangle", desc: "Has one 90° right angle. The other two angles sum to 90°.", angles: [90, 50, 40], color: "#e11d48", fill: "rgba(225,29,72,0.16)" },
-                scalene: { name: "Scalene Triangle", desc: "All 3 sides and all 3 angles are different. Sum of angles = 180°.", angles: [75, 65, 40], color: "#d97706", fill: "rgba(217,119,6,0.16)" }
+                right: { name: "Right-Angled Triangle", desc: "Has one 90° right angle. The other two acute angles sum to 90°.", angles: [rightA, 90, rightB], color: "#e11d48", fill: "rgba(225,29,72,0.16)" },
+                scalene: { name: "Scalene Triangle", desc: "All 3 sides and all 3 angles are different. Sum of angles = 180°.", angles: [scalA, scalB, scalC], color: "#d97706", fill: "rgba(217,119,6,0.16)" }
             }[t];
+
+            let controlsHtml = "";
+            if (t === "isosceles") {
+                controlsHtml = `
+                    <div>
+                        <div class="flex justify-between text-xs font-bold text-emerald-700 mb-1">
+                            <span>Adjust Top Angle</span>
+                            <span>${isoTop}°</span>
+                        </div>
+                        <input type="range" min="20" max="140" value="${isoTop}" oninput="setP5TriIsoTop(Number(this.value))" class="w-full">
+                    </div>
+                `;
+            } else if (t === "right") {
+                controlsHtml = `
+                    <div>
+                        <div class="flex justify-between text-xs font-bold text-rose-700 mb-1">
+                            <span>Adjust Acute Angle (Top)</span>
+                            <span>${rightA}°</span>
+                        </div>
+                        <input type="range" min="15" max="75" value="${rightA}" oninput="setP5TriRightA(Number(this.value))" class="w-full">
+                    </div>
+                `;
+            } else if (t === "scalene") {
+                controlsHtml = `
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-amber-700 mb-1">
+                                <span>Adjust Angle A (Top)</span>
+                                <span>${scalA}°</span>
+                            </div>
+                            <input type="range" min="25" max="120" value="${scalA}" oninput="setP5TriScalA(Number(this.value))" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-amber-700 mb-1">
+                                <span>Adjust Angle B (Bottom-Left)</span>
+                                <span>${scalB}°</span>
+                            </div>
+                            <input type="range" min="20" max="${Math.max(20, 150 - scalA)}" value="${scalB}" oninput="setP5TriScalB(Number(this.value))" class="w-full">
+                        </div>
+                    </div>
+                `;
+            }
 
             stage.innerHTML = `
                 <div class="space-y-4">
@@ -2263,24 +2372,16 @@
                     <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
                         <div class="md:col-span-6 flex justify-center bg-slate-50 rounded-2xl border p-3">
                             <svg viewBox="32 10 256 202" class="w-full max-w-[340px] h-[250px]">
-                                <polygon points="${t === 'right' ? '70,185 240,185 70,35' : t === 'scalene' ? '60,185 250,185 115,35' : '65,185 255,185 160,35'}" fill="${info.fill}" stroke="${info.color}" stroke-width="4" stroke-linejoin="round"/>
-                                <text x="${t === 'right' ? '82' : t === 'scalene' ? '115' : '160'}" y="${t === 'right' ? '65' : '68'}" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">${info.angles[0]}°</text>
-                                <text x="${t === 'right' ? '85' : '90'}" y="176" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">${info.angles[1]}°</text>
-                                <text x="${t === 'right' ? '210' : '225'}" y="176" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">${info.angles[2]}°</text>
+                                <polygon points="${points}" fill="${info.fill}" stroke="${info.color}" stroke-width="4" stroke-linejoin="round"/>
+                                <text x="${lbl1[0]}" y="${lbl1[1]}" text-anchor="middle" font-size="14.5" font-weight="800" fill="#0f172a">${info.angles[0]}°</text>
+                                <text x="${lbl2[0]}" y="${lbl2[1]}" text-anchor="middle" font-size="14.5" font-weight="800" fill="#0f172a">${info.angles[1]}°</text>
+                                <text x="${lbl3[0]}" y="${lbl3[1]}" text-anchor="middle" font-size="14.5" font-weight="800" fill="#0f172a">${info.angles[2]}°</text>
                             </svg>
                         </div>
                         <div class="md:col-span-6 space-y-4">
-                            <h3 class="text-xl font-extrabold text-slate-900">${info.name}</h3>
+                            <h3 class="text-xl font-extrabold text-slate-900">${info.name} ${t === "equilateral" ? '<span class="text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-500 px-2.5 py-0.5 rounded-full ml-1 align-middle">Fixed</span>' : ''}</h3>
                             <p class="text-sm text-slate-700 font-medium">${info.desc}</p>
-                            ${t === 'isosceles' ? `
-                                <div>
-                                    <div class="flex justify-between text-xs font-bold text-emerald-700 mb-1">
-                                        <span>Adjust Top Angle</span>
-                                        <span>${isoTop}°</span>
-                                    </div>
-                                    <input type="range" min="20" max="140" value="${isoTop}" oninput="setP5TriIsoTop(Number(this.value))" class="w-full">
-                                </div>
-                            ` : ''}
+                            ${controlsHtml}
                             <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 font-bold text-sm text-indigo-950">
                                 Angle Sum: ${info.angles[0]}° + ${info.angles[1]}° + ${info.angles[2]}° = 180°
                             </div>
