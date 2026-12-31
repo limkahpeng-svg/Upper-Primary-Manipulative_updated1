@@ -2305,11 +2305,108 @@
             const q = toolState.p5QuadType;
             const a = toolState.p5QuadAngle;
             const b = 180 - a;
-            const info = {
-                parallelogram: { name: "Parallelogram", props: "2 pairs of parallel sides; opposite sides & angles are equal; adjacent angles sum to 180°.", pts: "70,170 210,170 250,60 110,60" },
-                rhombus: { name: "Rhombus", props: "4 equal sides; 2 pairs of parallel sides; opposite angles are equal.", pts: "75,115 160,40 245,115 160,190" },
-                trapezium: { name: "Trapezium", props: "Only 1 pair of parallel sides; angles between parallel sides on the same leg sum to 180°.", pts: "55,170 255,170 210,60 100,60" }
-            }[q];
+
+            const isExplore = q === "explore";
+
+            // Dynamic vertices for the interactive Explore Angles parallelogram
+            let expSvg = "";
+            if (isExplore) {
+                const rad = (a * Math.PI) / 180;
+                const sideL = 110;
+                const baseL = 145;
+                const ox = a > 90 ? 115 : 65;
+                const oy = 175;
+                const dx = Math.cos(rad) * sideL;
+                const dy = Math.sin(rad) * sideL;
+                const pA = [ox, oy];
+                const pB = [ox + baseL, oy];
+                const pC = [ox + baseL + dx, oy - dy];
+                const pD = [ox + dx, oy - dy];
+                const pts = [pA, pB, pC, pD].map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+                expSvg = `
+                    <svg viewBox="0 0 320 220" class="w-full max-w-[360px] h-[250px]">
+                        <polygon points="${pts}" fill="rgba(79,70,229,0.14)" stroke="#4f46e5" stroke-width="3.5" stroke-linejoin="round"/>
+                        <!-- Parallel arrows on top & bottom (horizontal) -->
+                        <path d="M ${((pA[0]+pB[0])/2 - 4).toFixed(1)},${(pA[1]-5).toFixed(1)} L ${((pA[0]+pB[0])/2 + 4).toFixed(1)},${pA[1].toFixed(1)} L ${((pA[0]+pB[0])/2 - 4).toFixed(1)},${(pA[1]+5).toFixed(1)}" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M ${((pD[0]+pC[0])/2 - 4).toFixed(1)},${(pD[1]-5).toFixed(1)} L ${((pD[0]+pC[0])/2 + 4).toFixed(1)},${pD[1].toFixed(1)} L ${((pD[0]+pC[0])/2 - 4).toFixed(1)},${(pD[1]+5).toFixed(1)}" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Labels for all 4 angles -->
+                        <text x="${(pA[0] + (a > 90 ? 18 : 22)).toFixed(1)}" y="${(pA[1] - 12).toFixed(1)}" font-size="13" font-weight="800" fill="#4f46e5">${a}°</text>
+                        <text x="${(pB[0] - 32).toFixed(1)}" y="${(pB[1] - 12).toFixed(1)}" font-size="13" font-weight="800" fill="#e11d48">${b}°</text>
+                        <text x="${(pC[0] - (a > 90 ? 22 : 34)).toFixed(1)}" y="${(pC[1] + 22).toFixed(1)}" font-size="13" font-weight="800" fill="#4f46e5">${a}°</text>
+                        <text x="${(pD[0] + 10).toFixed(1)}" y="${(pD[1] + 22).toFixed(1)}" font-size="13" font-weight="800" fill="#e11d48">${b}°</text>
+                    </svg>
+                `;
+            }
+
+            const fixedInfo = {
+                parallelogram: {
+                    name: "Parallelogram",
+                    props: "2 pairs of parallel sides; opposite sides & opposite angles are equal; adjacent angles between parallel sides sum to 180°.",
+                    sumText: "Opposite angles: 65° = 65° & 115° = 115° | Adjacent: 65° + 115° = 180°",
+                    svg: `
+                        <svg viewBox="0 0 320 220" class="w-full max-w-[360px] h-[250px]">
+                            <polygon points="70,170 215,170 255,60 110,60" fill="rgba(79,70,229,0.14)" stroke="#4f46e5" stroke-width="3.5" stroke-linejoin="round"/>
+                            <!-- Single arrow: top & bottom parallel sides -->
+                            <path d="M 138,165 L 146,170 L 138,175" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M 178,55 L 186,60 L 178,65" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- Double arrow: left & right parallel sides -->
+                            <path d="M 83,121 L 90,115 L 92,124 M 87,112 L 94,106 L 96,115" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M 228,121 L 235,115 L 237,124 M 232,112 L 239,106 L 241,115" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- Fixed angles -->
+                            <text x="90" y="158" font-size="13.5" font-weight="800" fill="#4f46e5">65°</text>
+                            <text x="180" y="158" font-size="13.5" font-weight="800" fill="#e11d48">115°</text>
+                            <text x="218" y="82" font-size="13.5" font-weight="800" fill="#4f46e5">65°</text>
+                            <text x="118" y="82" font-size="13.5" font-weight="800" fill="#e11d48">115°</text>
+                        </svg>
+                    `
+                },
+                rhombus: {
+                    name: "Rhombus",
+                    props: "All 4 sides are equal in length; 2 pairs of parallel sides; opposite angles are equal.",
+                    sumText: "Opposite angles: 70° = 70° & 110° = 110° | Adjacent: 70° + 110° = 180°",
+                    svg: `
+                        <svg viewBox="0 0 320 220" class="w-full max-w-[360px] h-[250px]">
+                            <polygon points="70,115 160,38 250,115 160,192" fill="rgba(5,150,105,0.14)" stroke="#059669" stroke-width="3.5" stroke-linejoin="round"/>
+                            <!-- Equal side tick marks -->
+                            <line x1="112" y1="73" x2="119" y2="80" stroke="#0f172a" stroke-width="2.2"/>
+                            <line x1="208" y1="73" x2="201" y2="80" stroke="#0f172a" stroke-width="2.2"/>
+                            <line x1="112" y1="157" x2="119" y2="150" stroke="#0f172a" stroke-width="2.2"/>
+                            <line x1="208" y1="157" x2="201" y2="150" stroke="#0f172a" stroke-width="2.2"/>
+                            <!-- Parallel arrows: top-left & bottom-right -->
+                            <path d="M 101,85 L 109,81 L 107,90" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M 211,150 L 219,146 L 217,155" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- Double parallel arrows: top-right & bottom-left -->
+                            <path d="M 215,82 L 222,87 L 213,90 M 223,88 L 230,93 L 221,96" fill="none" stroke="#4f46e5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M 94,142 L 101,147 L 92,150 M 102,148 L 109,153 L 100,156" fill="none" stroke="#4f46e5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- Fixed angles -->
+                            <text x="86" y="120" font-size="13.5" font-weight="800" fill="#059669">70°</text>
+                            <text x="208" y="120" font-size="13.5" font-weight="800" fill="#059669">70°</text>
+                            <text x="145" y="64" font-size="13.5" font-weight="800" fill="#e11d48">110°</text>
+                            <text x="145" y="176" font-size="13.5" font-weight="800" fill="#e11d48">110°</text>
+                        </svg>
+                    `
+                },
+                trapezium: {
+                    name: "Trapezium",
+                    props: "Only 1 pair of parallel sides; angles between the parallel sides on the same leg sum to 180°.",
+                    sumText: "Left leg: 75° + 105° = 180° | Right leg: 60° + 120° = 180°",
+                    svg: `
+                        <svg viewBox="0 0 320 220" class="w-full max-w-[360px] h-[250px]">
+                            <polygon points="55,170 265,170 210,60 100,60" fill="rgba(217,119,6,0.14)" stroke="#d97706" stroke-width="3.5" stroke-linejoin="round"/>
+                            <!-- Single arrow: ONLY 1 pair of parallel sides (top & bottom) -->
+                            <path d="M 155,165 L 163,170 L 155,175" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M 151,55 L 159,60 L 151,65" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <!-- Fixed angles -->
+                            <text x="76" y="158" font-size="13.5" font-weight="800" fill="#4f46e5">75°</text>
+                            <text x="108" y="82" font-size="13.5" font-weight="800" fill="#e11d48">105°</text>
+                            <text x="220" y="158" font-size="13.5" font-weight="800" fill="#059669">60°</text>
+                            <text x="180" y="82" font-size="13.5" font-weight="800" fill="#d97706">120°</text>
+                        </svg>
+                    `
+                }
+            };
+
+            const info = isExplore ? null : fixedInfo[q];
 
             stage.innerHTML = `
                 <div class="space-y-4">
@@ -2317,32 +2414,40 @@
                         ${[
                             ["parallelogram", "Parallelogram"],
                             ["rhombus", "Rhombus"],
-                            ["trapezium", "Trapezium"]
+                            ["trapezium", "Trapezium"],
+                            ["explore", "Explore Angles (Interactive)"]
                         ].map(([id, label]) => `
                             <button type="button" onclick="setP5QuadType('${id}')" class="px-4 py-2 rounded-full font-bold text-xs cursor-pointer ${q === id ? 'bg-indigo-600 text-white' : 'bg-white border text-slate-700'}">${label}</button>
                         `).join("")}
                     </div>
                     <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
                         <div class="md:col-span-6 flex justify-center bg-slate-50 rounded-2xl border p-3">
-                            <svg viewBox="0 0 320 220" class="w-full max-w-[340px] h-[240px]">
-                                <polygon points="${info.pts}" fill="rgba(79,70,229,0.16)" stroke="#4f46e5" stroke-width="4" stroke-linejoin="round"/>
-                                <text x="92" y="158" font-size="14" font-weight="800" fill="#0f172a">${a}°</text>
-                                <text x="122" y="84" font-size="14" font-weight="800" fill="#e11d48">${b}°</text>
-                            </svg>
+                            ${isExplore ? expSvg : info.svg}
                         </div>
                         <div class="md:col-span-6 space-y-4">
-                            <h3 class="text-xl font-extrabold text-slate-900">${info.name}</h3>
-                            <p class="text-sm text-slate-700 font-medium">${info.props}</p>
-                            <div>
-                                <div class="flex justify-between text-xs font-bold text-indigo-700 mb-1">
-                                    <span>Adjust Interior Angle</span>
-                                    <span>${a}°</span>
+                            ${isExplore ? `
+                                <h3 class="text-xl font-extrabold text-slate-900">Explore Angles</h3>
+                                <p class="text-sm text-slate-700 font-medium">Drag the slider to tilt the parallelogram. Observe how <strong>opposite angles remain equal</strong> and <strong>adjacent angles always sum to 180°</strong>.</p>
+                                <div>
+                                    <div class="flex justify-between text-xs font-bold text-indigo-700 mb-1">
+                                        <span>Adjust Interior Angle</span>
+                                        <span>${a}°</span>
+                                    </div>
+                                    <input type="range" min="35" max="145" value="${a}" oninput="setP5QuadAngle(Number(this.value))" class="w-full">
                                 </div>
-                                <input type="range" min="35" max="145" value="${a}" oninput="setP5QuadAngle(Number(this.value))" class="w-full">
-                            </div>
-                            <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 font-bold text-sm text-indigo-950">
-                                Adjacent Angles Sum: ${a}° + ${b}° = 180°
-                            </div>
+                                <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 font-bold text-sm text-indigo-950">
+                                    Adjacent Angles Sum: ${a}° + ${b}° = 180°
+                                </div>
+                            ` : `
+                                <h3 class="text-xl font-extrabold text-slate-900">${info.name} <span class="text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-500 px-2.5 py-0.5 rounded-full ml-1 align-middle">Fixed Example</span></h3>
+                                <p class="text-sm text-slate-700 font-medium">${info.props}</p>
+                                <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 font-bold text-xs sm:text-sm text-indigo-950">
+                                    ${info.sumText}
+                                </div>
+                                <p class="text-xs font-semibold text-slate-500">
+                                    Arrow markings (<strong>›</strong> and <strong>››</strong>) indicate pairs of parallel sides. Switch to <strong>Explore Angles (Interactive)</strong> to manipulate angles!
+                                </p>
+                            `}
                         </div>
                     </div>
                 </div>
